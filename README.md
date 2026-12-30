@@ -114,7 +114,8 @@ To use another SQL Server instance, change the `KidsLearnContext` connection str
 
 This application is for demonstration only and should not be deployed as is:
 
-- Passwords and PINs are stored as unsalted SHA-256 hashes, which is not suitable for real accounts.
+- Passwords and PINs are stored with PBKDF2 (SHA-256, 600,000 iterations, a random salt for each value). Accounts from an earlier version keep their old unsalted SHA-256 hash until the next successful login.
+- PINs can have as few as four digits and login attempts are not limited, so a PIN can still be guessed.
 - Debug mode is on and custom error pages are off in `Web.config`.
 
 Public registration creates child and parent accounts only. The admin account comes from the two environment variables described above. Earlier commits contain an admin code and an admin password that are no longer used. Both are public, so do not reuse them anywhere.

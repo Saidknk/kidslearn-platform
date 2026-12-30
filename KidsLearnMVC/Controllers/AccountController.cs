@@ -239,6 +239,10 @@ namespace KidsLearnMVC.Controllers
                             ModelState.AddModelError("", "Invalid username or PIN");
                             return View(model);
                         }
+
+                        // Replace a hash in the old format; saved with the login below
+                        if (PasswordHelper.NeedsRehash(user.Pin))
+                            user.Pin = PasswordHelper.HashPassword(model.PIN);
                     }
                     else
                     {
@@ -258,6 +262,10 @@ namespace KidsLearnMVC.Controllers
                             ModelState.AddModelError("", "Invalid email or password");
                             return View(model);
                         }
+
+                        // Replace a hash in the old format; saved with the login below
+                        if (PasswordHelper.NeedsRehash(user.Password))
+                            user.Password = PasswordHelper.HashPassword(model.Password);
                     }
                     else
                     {

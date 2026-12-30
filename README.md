@@ -116,6 +116,7 @@ This application is for demonstration only and should not be deployed as is:
 
 - Passwords and PINs are stored with PBKDF2 (SHA-256, 600,000 iterations, a random salt for each value). Accounts from an earlier version keep their old unsalted SHA-256 hash until the next successful login.
 - PINs can have as few as four digits and login attempts are not limited, so a PIN can still be guessed.
+- The games run in the browser and the quiz page contains the correct answers. The server refuses impossible game results and gives points for each quiz question only once, but a child can still send a believable false result.
 - Debug mode is on and custom error pages are off in `Web.config`.
 
 Public registration creates child and parent accounts only. The admin account comes from the two environment variables described above. Earlier commits contain an admin code and an admin password that are no longer used. Both are public, so do not reuse them anywhere.

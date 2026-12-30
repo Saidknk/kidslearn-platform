@@ -4,6 +4,15 @@ An educational games platform for children, with separate areas for children, pa
 
 This is a university assignment, published for demonstration only. Do not deploy it as is: see [Security notice](#security-notice).
 
+## Screenshots
+
+The images show the ASP.NET MVC application.
+
+| | |
+|---|---|
+| ![Child dashboard showing the Bronze Star level, progress to the next level, total points, streak and games played](docs/screenshots/child-dashboard.png)<br>Child dashboard with level, points and streak | ![Math Adventure game asking 6 * 6 with four answer buttons and counters for correct and wrong answers](docs/screenshots/math-game.png)<br>Math game with multiple-choice answers |
+| ![Leaderboard page with the child's own rank, points and level above a table of top players](docs/screenshots/leaderboard.png)<br>Leaderboard with the child's own ranking | ![Admin page listing five games with type, category, difficulty, points and status, and buttons to edit or delete each one](docs/screenshots/admin-games.png)<br>Admin page for managing games |
+
 ## Two versions in this repository
 
 | Version | Location | Status |

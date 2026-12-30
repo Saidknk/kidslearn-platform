@@ -30,7 +30,7 @@ The two versions are independent. The MVC application does not use the files in 
 - Browse published games with search, category and difficulty filters, and sorting
 - View the details of a game and related games in the same category
 - Rate a game from one to five stars and leave a comment, once signed in
-- Register and log in; adults use an email and password, children use a username and PIN
+- Register as a child or a parent, and log in; adults use an email and password, children use a username and PIN
 
 **Child**
 - Play three types of game in the browser: math, word and memory
@@ -94,20 +94,30 @@ Requirements: Windows and Visual Studio 2022 with the **ASP.NET and web developm
 
 2. Open `KidsLearnMVC/KidsLearnMVC.sln` in Visual Studio.
 3. Right-click the solution and select **Restore NuGet Packages**.
-4. Build the solution and press **F5** to start it with IIS Express.
+4. To get an admin account, set these two environment variables before the first run, then restart Visual Studio so that it picks them up:
 
-On first use, Entity Framework creates a database named `KidsLearnMVC` on `(LocalDB)\MSSQLLocalDB` and adds four categories, five games, sample quiz questions and one admin account. The admin login is defined in `KidsLearnMVC/DAL/KidsLearnInitializer.cs`. To use another SQL Server instance, change the `KidsLearnContext` connection string in `KidsLearnMVC/Web.config`.
+   | Variable | Value |
+   |---|---|
+   | `KIDSLEARN_ADMIN_EMAIL` | Email address of the admin account |
+   | `KIDSLEARN_ADMIN_PASSWORD` | Password of the admin account |
+
+   In Windows, use **Edit environment variables for your account**. Choose your own password and do not commit it.
+5. Build the solution and press **F5** to start it with IIS Express.
+
+On first use, Entity Framework creates a database named `KidsLearnMVC` on `(LocalDB)\MSSQLLocalDB` and adds four categories, five games and sample quiz questions. It also adds the admin account if both variables are set; if one is missing, everything else is created without an admin.
+
+The variables are read only when the database is created. A database made by an earlier version keeps its old admin account with the published password, so delete that database and let the application create it again. This also deletes all accounts and progress stored in it.
+
+To use another SQL Server instance, change the `KidsLearnContext` connection string in `KidsLearnMVC/Web.config`.
 
 ### Security notice
 
 This application is for demonstration only and should not be deployed as is:
 
-- The code required to register an admin account is written in `Controllers/AccountController.cs`.
-- The email and password of the seeded admin account are written in `DAL/KidsLearnInitializer.cs`.
 - Passwords and PINs are stored as unsalted SHA-256 hashes, which is not suitable for real accounts.
 - Debug mode is on and custom error pages are off in `Web.config`.
 
-Both admin values are public in this repository. Do not reuse them anywhere.
+Public registration creates child and parent accounts only. The admin account comes from the two environment variables described above. Earlier commits contain an admin code and an admin password that are no longer used. Both are public, so do not reuse them anywhere.
 
 ## Earlier front end
 

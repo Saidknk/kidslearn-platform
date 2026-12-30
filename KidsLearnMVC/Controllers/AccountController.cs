@@ -34,6 +34,13 @@ namespace KidsLearnMVC.Controllers
                 return View(model);
             }
 
+            // Admin accounts cannot be created through public registration
+            if (model.UserType != "child" && model.UserType != "parent")
+            {
+                ModelState.AddModelError("UserType", "Please select a valid account type");
+                return View(model);
+            }
+
             if (!ModelState.IsValid)
             {
                 return View(model);
@@ -89,10 +96,10 @@ namespace KidsLearnMVC.Controllers
                 }
                 else
                 {
-                    // Parent or Admin must have email and password
+                    // Parent must have email and password
                     if (string.IsNullOrEmpty(model.Email))
                     {
-                        ModelState.AddModelError("Email", "Email is required for " + (model.UserType == "admin" ? "admin" : "parent") + " accounts");
+                        ModelState.AddModelError("Email", "Email is required for parent accounts");
                         return View(model);
                     }
 
@@ -123,22 +130,6 @@ namespace KidsLearnMVC.Controllers
                     {
                         ModelState.AddModelError("Email", "This email is already registered");
                         return View(model);
-                    }
-
-                    // Validate admin code for admin registration
-                    if (model.UserType == "admin")
-                    {
-                        if (string.IsNullOrEmpty(model.AdminCode))
-                        {
-                            ModelState.AddModelError("AdminCode", "Admin code is required");
-                            return View(model);
-                        }
-                        
-                        if (model.AdminCode != "ADMIN2025")
-                        {
-                            ModelState.AddModelError("AdminCode", "Invalid admin code");
-                            return View(model);
-                        }
                     }
                 }
 
@@ -183,12 +174,8 @@ namespace KidsLearnMVC.Controllers
                 // Automatically redirect to appropriate dashboard based on user type
                 if (user.UserType == "child")
                     return RedirectToAction("Dashboard", "Child");
-                else if (user.UserType == "parent")
-                    return RedirectToAction("Dashboard", "Parent");
-                else if (user.UserType == "admin")
-                    return RedirectToAction("Dashboard", "Admin");
                 else
-                    return RedirectToAction("Index", "Home");
+                    return RedirectToAction("Dashboard", "Parent");
             }
             catch (System.Data.Entity.Validation.DbEntityValidationException dbEx)
             {

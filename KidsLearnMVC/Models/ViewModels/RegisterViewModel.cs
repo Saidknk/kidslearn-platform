@@ -46,7 +46,7 @@ namespace KidsLearnMVC.Models.ViewModels
         [Required(ErrorMessage = "Please select account type")]
         [StringLength(20)]
         [Display(Name = "Account Type")]
-        public string UserType { get; set; } // child, parent, admin
+        public string UserType { get; set; } // child, parent
 
         [Range(5, 12, ErrorMessage = "Age must be between 5 and 12")]
         [Display(Name = "Age (for children)")]
@@ -56,10 +56,6 @@ namespace KidsLearnMVC.Models.ViewModels
         [StringLength(190)]
         [Display(Name = "Parent Email (for children)")]
         public string ParentEmail { get; set; }
-
-        [StringLength(50)]
-        [Display(Name = "Admin Code (for admin accounts)")]
-        public string AdminCode { get; set; }
     }
 }
 

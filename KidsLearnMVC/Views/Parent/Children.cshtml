@@ -1,0 +1,145 @@
+@model IEnumerable<KidsLearnMVC.Models.User>
+@{
+    ViewBag.Title = "My Children";
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-users"></i> My Children</h1>
+        <p>Manage your children's accounts</p>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <a href="@Url.Action("AddChild", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #4caf50, #8bc34a); font-size: 1.1rem; padding: 1rem 2rem;">
+            <i class="fas fa-user-plus"></i> Add New Child
+        </a>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <h2 style="color: #333; margin-bottom: 1.5rem;">
+                <i class="fas fa-child"></i> Children Accounts
+            </h2>
+
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Name</th>
+                            <th style="text-align: center;"><i class="fas fa-birthday-cake"></i> Age</th>
+                            <th style="text-align: center;"><i class="fas fa-star"></i> Points</th>
+                            <th style="text-align: center;"><i class="fas fa-trophy"></i> Level</th>
+                            <th style="text-align: center;"><i class="fas fa-gamepad"></i> Games Played</th>
+                            <th style="text-align: center;"><i class="fas fa-fire"></i> Streak</th>
+                            <th style="text-align: center;"><i class="fas fa-calendar-alt"></i> Joined</th>
+                            <th style="text-align: center;"><i class="fas fa-cog"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var child in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 800;">
+                                            @child.FirstName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 700; color: #333;">@child.FirstName @child.LastName</div>
+                                            <div style="font-size: 0.85rem; color: #999;">Age: @(child.Age.HasValue ? child.Age.Value.ToString() : "N/A")</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="text-align: center; font-weight: 600; color: #666;">
+                                    @(child.Age ?? 0)
+                                </td>
+                                <td style="text-align: center;">
+                                    <span style="background: linear-gradient(45deg, #ffd700, #ffa500); color: white; padding: 0.3rem 0.7rem; border-radius: 12px; font-weight: 700;">
+                                        @child.TotalPoints
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span style="background: linear-gradient(45deg, #9c27b0, #e91e63); color: white; padding: 0.3rem 0.7rem; border-radius: 12px; font-weight: 700;">
+                                        @child.Level
+                                    </span>
+                                </td>
+                                <td style="text-align: center; font-weight: 600; color: #666;">
+                                    @child.GamesPlayed
+                                </td>
+                                <td style="text-align: center;">
+                                    <span style="background: linear-gradient(45deg, #ff6b6b, #ee5a6f); color: white; padding: 0.3rem 0.7rem; border-radius: 12px; font-weight: 700;">
+                                        <i class="fas fa-fire"></i> @child.Streak
+                                    </span>
+                                </td>
+                                <td style="text-align: center; color: #666; font-size: 0.9rem;">
+                                    @child.CreatedAt.ToString("MMM dd, yyyy")
+                                </td>
+                                <td style="text-align: center;">
+                                    <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                                        <a href="@Url.Action("ChildProgress", "Parent", new { id = child.Id })" class="btn" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.85rem; background: linear-gradient(45deg, #2196f3, #03dac6);">
+                                            <i class="fas fa-chart-line"></i> Progress
+                                        </a>
+                                        @if (child.IsActive)
+                                        {
+                                            <button onclick="confirmDeactivate(@child.Id, '@child.FirstName')" class="btn" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.85rem; background: linear-gradient(45deg, #f44336, #e53935);">
+                                                <i class="fas fa-user-slash"></i> Deactivate
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span style="color: #f44336; font-weight: 600; font-size: 0.9rem;">Inactive</span>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 4rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <i class="fas fa-users" style="font-size: 5rem; color: #ddd; margin-bottom: 1rem;"></i>
+            <h3 style="color: #666; font-size: 1.8rem; margin-bottom: 1rem;">No Children Added Yet</h3>
+            <p style="color: #999; font-size: 1.1rem; margin-bottom: 2rem;">Create your first child account to get started!</p>
+            <a href="@Url.Action("AddChild", "Parent")" class="btn" style="width: auto; font-size: 1.1rem; padding: 1rem 2rem;">
+                <i class="fas fa-user-plus"></i> Add Your First Child
+            </a>
+        </div>
+    }
+
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="@Url.Action("Dashboard", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function confirmDeactivate(childId, childName) {
+            if (confirm('Are you sure you want to deactivate ' + childName + "'s account? They will no longer be able to log in.")) {
+                $.ajax({
+                    url: '@Url.Action("DeactivateChild", "Parent")',
+                    type: 'POST',
+                    data: { childId: childId },
+                    success: function(response) {
+                        if (response.success) {
+                            alert(response.message);
+                            location.reload();
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Error connecting to server');
+                    }
+                });
+            }
+        }
+    </script>
+}
+

@@ -1,0 +1,269 @@
+@model IEnumerable<KidsLearnMVC.Models.Quiz>
+@{
+    ViewBag.Title = "Quiz Time!";
+    var game = ViewBag.Game as KidsLearnMVC.Models.Game;
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-question-circle"></i> Quiz Time!</h1>
+        <p>Test your knowledge on @game.Name</p>
+    </div>
+
+    <div class="quiz-container">
+        <div style="background: linear-gradient(135deg, #00b4d8, #6930c3); color: white; padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem; text-align: center;">
+            <h2 style="color: white; margin-bottom: 0.5rem;">
+                <i class="fas fa-gamepad"></i> @game.Name Quiz
+            </h2>
+            <p style="margin: 0; opacity: 0.95;">Answer all questions to earn bonus points!</p>
+        </div>
+
+        <div id="quizProgress" style="margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; color: #666; font-weight: 600;">
+                <span>Progress: <span id="currentQuestion">0</span> / <span id="totalQuestions">@Model.Count()</span></span>
+                <span>Score: <span id="score">0</span> / <span id="totalScore">@Model.Count()</span></span>
+            </div>
+            <div class="progress-bar" style="background: #e0e0e0;">
+                <div id="progressBar" class="progress" style="width: 0%; background: linear-gradient(45deg, #4caf50, #8bc34a);"></div>
+            </div>
+        </div>
+
+        <div id="quizQuestions">
+            @{
+                var questionNumber = 0;
+            }
+            @foreach (var quiz in Model)
+            {
+                questionNumber++;
+                var displayStyle = questionNumber == 1 ? "block" : "none";
+                
+                <div class="quiz-question-card" id="question@questionNumber" style="display: @displayStyle; background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 2rem;" data-quiz-id="@quiz.Id" data-correct-answer="@quiz.CorrectAnswer">
+                    <div style="background: linear-gradient(45deg, #ff6b6b, #ffa500); color: white; padding: 0.5rem 1rem; border-radius: 10px; display: inline-block; margin-bottom: 1rem; font-weight: 700;">
+                        Question @questionNumber of @Model.Count()
+                    </div>
+                    
+                    <h3 class="question" style="color: #333; font-size: 1.5rem; margin-bottom: 1.5rem;">
+                        @quiz.Question
+                    </h3>
+
+                    <div class="options" style="display: grid; gap: 1rem;">
+                        @if (!string.IsNullOrEmpty(quiz.OptionA))
+                        {
+                            <div class="option" onclick="selectAnswer(this, 'A', @questionNumber)" data-answer="A" style="cursor: pointer; transition: all 0.3s;">
+                                <strong style="color: #ff6b6b; margin-right: 0.5rem;">A.</strong> @quiz.OptionA
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(quiz.OptionB))
+                        {
+                            <div class="option" onclick="selectAnswer(this, 'B', @questionNumber)" data-answer="B" style="cursor: pointer; transition: all 0.3s;">
+                                <strong style="color: #ff6b6b; margin-right: 0.5rem;">B.</strong> @quiz.OptionB
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(quiz.OptionC))
+                        {
+                            <div class="option" onclick="selectAnswer(this, 'C', @questionNumber)" data-answer="C" style="cursor: pointer; transition: all 0.3s;">
+                                <strong style="color: #ff6b6b; margin-right: 0.5rem;">C.</strong> @quiz.OptionC
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(quiz.OptionD))
+                        {
+                            <div class="option" onclick="selectAnswer(this, 'D', @questionNumber)" data-answer="D" style="cursor: pointer; transition: all 0.3s;">
+                                <strong style="color: #ff6b6b; margin-right: 0.5rem;">D.</strong> @quiz.OptionD
+                            </div>
+                        }
+                    </div>
+
+                    <div id="feedback@questionNumber" style="margin-top: 1.5rem; padding: 1rem; border-radius: 10px; display: none;">
+                        <p style="margin: 0; font-weight: 600;"></p>
+                        @if (!string.IsNullOrEmpty(quiz.Explanation))
+                        {
+                            <p style="margin-top: 0.5rem; font-size: 0.95rem; opacity: 0.9;">
+                                <strong>Explanation:</strong> @quiz.Explanation
+                            </p>
+                        }
+                    </div>
+
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        @if (questionNumber < Model.Count())
+                        {
+                            <button id="nextBtn@questionNumber" onclick="nextQuestion(@questionNumber)" class="btn" style="width: auto; display: none; background: linear-gradient(45deg, #2196f3, #03dac6);">
+                                Next Question <i class="fas fa-arrow-right"></i>
+                            </button>
+                        }
+                        else
+                        {
+                            <button id="nextBtn@questionNumber" onclick="finishQuiz()" class="btn" style="width: auto; display: none; background: linear-gradient(45deg, #4caf50, #8bc34a);">
+                                Finish Quiz <i class="fas fa-check"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="quizResults" style="display: none; text-align: center; background: white; padding: 3rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <i class="fas fa-trophy" style="font-size: 5rem; color: #ffd700; margin-bottom: 1rem;"></i>
+            <h2 style="color: #333; margin-bottom: 1rem;">Quiz Complete!</h2>
+            <div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 15px; margin: 2rem 0;">
+                <div style="font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem;">
+                    <span id="finalScore">0</span> / <span id="finalTotal">@Model.Count()</span>
+                </div>
+                <div style="font-size: 1.2rem; opacity: 0.95;">Correct Answers</div>
+                <div id="percentageScore" style="font-size: 2rem; font-weight: 700; margin-top: 1rem;">0%</div>
+            </div>
+            <div id="resultMessage" style="font-size: 1.2rem; color: #666; margin-bottom: 2rem;"></div>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="@Url.Action("PlayGame", "Child", new { id = game.Id })" class="btn" style="width: auto; background: linear-gradient(45deg, #2196f3, #03dac6);">
+                    <i class="fas fa-play"></i> Play Game Again
+                </a>
+                <a href="@Url.Action("Games", "Child")" class="btn" style="width: auto; background: linear-gradient(45deg, #ff6b6b, #ffa500);">
+                    <i class="fas fa-gamepad"></i> Browse Games
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        var currentQuestionNum = 1;
+        var totalQuestions = @Model.Count();
+        var correctAnswers = 0;
+        var quizData = [];
+
+        function selectAnswer(element, answer, questionNum) {
+            // Disable all options for this question
+            var questionCard = document.getElementById('question' + questionNum);
+            var options = questionCard.querySelectorAll('.option');
+            options.forEach(opt => {
+                opt.onclick = null;
+                opt.style.cursor = 'not-allowed';
+                opt.classList.add('disabled');
+            });
+
+            var quizId = parseInt(questionCard.getAttribute('data-quiz-id'));
+            var correctAnswer = questionCard.getAttribute('data-correct-answer');
+            var isCorrect = answer === correctAnswer;
+
+            // Visual feedback
+            if (isCorrect) {
+                element.classList.add('correct');
+                correctAnswers++;
+            } else {
+                element.classList.add('incorrect');
+                // Highlight correct answer
+                options.forEach(opt => {
+                    if (opt.getAttribute('data-answer') === correctAnswer) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+
+            // Show feedback
+            var feedback = document.getElementById('feedback' + questionNum);
+            feedback.style.display = 'block';
+            if (isCorrect) {
+                feedback.style.background = '#d4edda';
+                feedback.style.color = '#155724';
+                feedback.querySelector('p').innerHTML = '<i class="fas fa-check-circle"></i> Correct! Well done!';
+            } else {
+                feedback.style.background = '#f8d7da';
+                feedback.style.color = '#721c24';
+                feedback.querySelector('p').innerHTML = '<i class="fas fa-times-circle"></i> Incorrect. The correct answer is ' + correctAnswer + '.';
+            }
+
+            // Show next button
+            document.getElementById('nextBtn' + questionNum).style.display = 'inline-block';
+
+            // Update progress
+            updateProgress();
+
+            // Submit answer to server
+            $.ajax({
+                url: '@Url.Action("SubmitQuiz", "Child")',
+                type: 'POST',
+                data: { quizId: quizId, answer: answer },
+                success: function(response) {
+                    console.log('Answer submitted successfully');
+                },
+                error: function() {
+                    console.log('Error submitting answer');
+                }
+            });
+        }
+
+        function nextQuestion(currentNum) {
+            document.getElementById('question' + currentNum).style.display = 'none';
+            currentQuestionNum = currentNum + 1;
+            document.getElementById('question' + currentQuestionNum).style.display = 'block';
+            updateProgress();
+        }
+
+        function updateProgress() {
+            document.getElementById('currentQuestion').textContent = currentQuestionNum;
+            document.getElementById('score').textContent = correctAnswers;
+            var progressPercent = (currentQuestionNum / totalQuestions) * 100;
+            document.getElementById('progressBar').style.width = progressPercent + '%';
+        }
+
+        function finishQuiz() {
+            // Hide quiz questions
+            document.getElementById('quizQuestions').style.display = 'none';
+            document.getElementById('quizProgress').style.display = 'none';
+            
+            // Show results
+            var resultsDiv = document.getElementById('quizResults');
+            resultsDiv.style.display = 'block';
+            
+            document.getElementById('finalScore').textContent = correctAnswers;
+            document.getElementById('finalTotal').textContent = totalQuestions;
+            
+            var percentage = Math.round((correctAnswers / totalQuestions) * 100);
+            document.getElementById('percentageScore').textContent = percentage + '%';
+            
+            var resultMessage = document.getElementById('resultMessage');
+            if (percentage >= 90) {
+                resultMessage.innerHTML = '<i class="fas fa-star" style="color: #ffd700;"></i> Outstanding! You\'re a superstar!';
+                resultMessage.style.color = '#4caf50';
+            } else if (percentage >= 70) {
+                resultMessage.innerHTML = '<i class="fas fa-thumbs-up" style="color: #4caf50;"></i> Great job! Keep up the good work!';
+                resultMessage.style.color = '#4caf50';
+            } else if (percentage >= 50) {
+                resultMessage.innerHTML = '<i class="fas fa-smile" style="color: #ffa500;"></i> Good effort! Practice makes perfect!';
+                resultMessage.style.color = '#ffa500';
+            } else {
+                resultMessage.innerHTML = '<i class="fas fa-heart" style="color: #ff6b6b;"></i> Keep learning! You\'ll do better next time!';
+                resultMessage.style.color = '#ff6b6b';
+            }
+
+            // Confetti animation for good scores
+            if (percentage >= 70) {
+                showConfetti();
+            }
+        }
+
+        function showConfetti() {
+            for (var i = 0; i < 50; i++) {
+                createConfetti();
+            }
+        }
+
+        function createConfetti() {
+            var confetti = document.createElement('div');
+            confetti.className = 'confetti-piece';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.backgroundColor = ['#ff6b6b', '#4caf50', '#2196f3', '#ffa500', '#9c27b0'][Math.floor(Math.random() * 5)];
+            confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            confetti.style.animationDelay = (Math.random() * 0.5) + 's';
+            document.body.appendChild(confetti);
+            
+            setTimeout(function() {
+                confetti.remove();
+            }, 5000);
+        }
+
+        // Initialize progress
+        updateProgress();
+    </script>
+}
+

@@ -1,41 +1,108 @@
 # KidsLearn
 
-An interactive learning platform for children, with separate dashboards for children, parents and admins. This repository holds the front end, written in plain HTML, CSS and JavaScript.
+An educational games platform for children, with separate areas for children, parents and administrators.
 
-> **Status:** front end only. The page calls a backend API under `api/` that is not in this repository, so login and everything behind it (games, quizzes, points and dashboards) do not work from this code alone.
+This is a university assignment, published for demonstration only. Do not deploy it as is: see [Security notice](#security-notice).
 
-## Features
+## Two versions in this repository
 
-**Children**
-- Three games: Math Adventure, Word Challenge and Memory Match
-- Short math and science quizzes
-- Points, streaks, 10 levels with badges, and a leaderboard
+| Version | Location | Status |
+|---|---|---|
+| ASP.NET MVC application | [`KidsLearnMVC/`](KidsLearnMVC) | Full application: server code, database model and pages |
+| Earlier front end | Repository root (`index.html`, `app.js`, `styles.css`) | Front end only. It calls a backend under `api/` that is not included, so login, games, quizzes and dashboards do not work from this code alone |
 
-**Parents**
-- Add child accounts that log in with a username and PIN
-- Follow each child's progress
+The two versions are independent. The MVC application does not use the files in the root.
 
-**Admins**
-- User, login and game reports, with charts
-- Add and remove games
-- Ban or unban accounts and end sessions
+## ASP.NET MVC application
 
-## Built with
+### Features
 
-- HTML, CSS and JavaScript, with no framework
-- [Chart.js](https://www.chartjs.org/) for the admin charts
+**Everyone**
+- Browse published games with search, category and difficulty filters, and sorting
+- View the details of a game and related games in the same category
+- Rate a game from one to five stars and leave a comment, once signed in
+- Register and log in; adults use an email and password, children use a username and PIN
 
-## Run it locally
+**Child**
+- Play three types of game in the browser: math, word and memory
+- Answer multiple-choice quizzes and see the correct answer with an explanation
+- Earn points and move through six named levels, with 100 points between levels
+- Save favorite games and find played and favorite games under My Games
+- See personal progress for each game and a leaderboard of the top 20 children
+
+**Parent**
+- Create child accounts for ages 5 to 12
+- See the linked children on a dashboard with their combined points and games played
+- Review a child's game progress, quiz attempts, favorites and recent logins
+- See recent activity across all linked children
+- Deactivate a child account
+
+Children are linked to a parent through the parent's email address.
+
+**Admin**
+- Search and filter users, view their details, activate or deactivate accounts, and reset passwords and PINs
+- Create, edit, publish and delete games
+- Create and edit categories
+- Create, edit and delete quiz questions
+- View statistics on users, games, quiz attempts and logins, including daily logins for the last seven days
+
+### Tech stack
+
+- C# on .NET Framework 4.8
+- ASP.NET MVC 5.2.9 with Razor views
+- Entity Framework 6.4.4 (Code First)
+- SQL Server LocalDB
+- JavaScript with jQuery 3.7.1, and custom CSS
+- Font Awesome, Google Fonts and jQuery are loaded from public CDNs, so the pages need an internet connection to display correctly
+
+### Folder structure
 
 ```
-git clone https://github.com/Saidknk/kidslearn-platform.git
-cd kidslearn-platform
-python -m http.server 8000
+KidsLearnMVC/
+  App_Start/       Route configuration
+  Content/css/     Style sheets
+  Controllers/     Home, Account, Child, Parent and Admin controllers
+  DAL/             Entity Framework context and the initial data
+  Helpers/         Session login, role checks, password hashing and levels
+  Models/          Database entities, with view models in ViewModels/
+  Properties/      Assembly information
+  Scripts/app/     Shared JavaScript
+  Views/           Razor pages, one folder for each controller
+  Global.asax      Application start-up
+  Web.config       Configuration and the database connection string
+  KidsLearnMVC.sln Visual Studio solution
 ```
 
-Open <http://localhost:8000> to see the interface.
+### Run it in Visual Studio
 
-## Files
+Requirements: Windows and Visual Studio 2022 with the **ASP.NET and web development** workload, the .NET Framework 4.8 targeting pack and SQL Server Express LocalDB.
+
+1. Clone the repository:
+
+   ```
+   git clone https://github.com/Saidknk/kidslearn-platform.git
+   ```
+
+2. Open `KidsLearnMVC/KidsLearnMVC.sln` in Visual Studio.
+3. Right-click the solution and select **Restore NuGet Packages**.
+4. Build the solution and press **F5** to start it with IIS Express.
+
+On first use, Entity Framework creates a database named `KidsLearnMVC` on `(LocalDB)\MSSQLLocalDB` and adds four categories, five games, sample quiz questions and one admin account. The admin login is defined in `KidsLearnMVC/DAL/KidsLearnInitializer.cs`. To use another SQL Server instance, change the `KidsLearnContext` connection string in `KidsLearnMVC/Web.config`.
+
+### Security notice
+
+This application is for demonstration only and should not be deployed as is:
+
+- The code required to register an admin account is written in `Controllers/AccountController.cs`.
+- The email and password of the seeded admin account are written in `DAL/KidsLearnInitializer.cs`.
+- Passwords and PINs are stored as unsalted SHA-256 hashes, which is not suitable for real accounts.
+- Debug mode is on and custom error pages are off in `Web.config`.
+
+Both admin values are public in this repository. Do not reuse them anywhere.
+
+## Earlier front end
+
+The files in the repository root are an earlier version written in plain HTML, CSS and JavaScript, with [Chart.js](https://www.chartjs.org/) for the admin charts.
 
 | File | Purpose |
 |---|---|
@@ -43,7 +110,13 @@ Open <http://localhost:8000> to see the interface.
 | `styles.css` | Styles |
 | `app.js` | Games, quizzes, points, dashboards and API calls |
 
-## Known gaps
+To view the interface, run this in the repository root and open <http://localhost:8000>:
 
-- The backend is not included.
+```
+python -m http.server 8000
+```
+
+Known gaps:
+
+- The backend under `api/` is not included.
 - The sound files that `app.js` loads from `/kidslearn/assets/sfx/` are missing.

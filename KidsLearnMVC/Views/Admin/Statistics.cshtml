@@ -1,0 +1,248 @@
+@using KidsLearnMVC.Models.ViewModels
+@{
+    ViewBag.Title = "Statistics";
+    
+    // Cast ViewBag.Stats to the proper type for type safety
+    StatisticsViewModel stats = ViewBag.Stats as StatisticsViewModel;
+    
+    int totalQuizAttempts = stats != null ? stats.TotalQuizAttempts : 0;
+    int correctAnswers = stats != null ? stats.CorrectAnswers : 0;
+    double quizSuccessRate = totalQuizAttempts > 0 ? Math.Round((double)correctAnswers / totalQuizAttempts * 100, 1) : 0;
+}
+
+<div class="admin-container">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-line"></i> Platform Statistics & Analytics</h1>
+        <p style="color: #7f8c8d; margin: 10px 0 0 0;">Real-time insights into your KidsLearn platform</p>
+    </div>
+
+    @if (stats != null)
+    {
+        <!-- Key Metrics Overview -->
+        <div style="background: white; padding: 25px; border-radius: 16px; margin-bottom: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+            <h2 style="font-size: 1.5rem; margin-bottom: 20px; color: #2c3e50;">
+                <i class="fas fa-tachometer-alt" style="color: #667eea;"></i> Key Metrics Overview
+            </h2>
+            <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-users" style="color: #667eea;"></i>
+                <h3>@stats.TotalUsers</h3>
+                <p>Total Active Users</p>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; font-size: 0.85rem;">
+                    <div style="background: rgba(102, 126, 234, 0.1); padding: 8px; border-radius: 8px; text-align: center;">
+                        <div style="font-weight: 700; color: #667eea;">@stats.Children</div>
+                        <div style="color: #7f8c8d; font-size: 0.75rem;">Children</div>
+                    </div>
+                    <div style="background: rgba(56, 239, 125, 0.1); padding: 8px; border-radius: 8px; text-align: center;">
+                        <div style="font-weight: 700; color: #11998e;">@stats.Parents</div>
+                        <div style="color: #7f8c8d; font-size: 0.75rem;">Parents</div>
+                    </div>
+                    <div style="background: rgba(245, 87, 108, 0.1); padding: 8px; border-radius: 8px; text-align: center;">
+                        <div style="font-weight: 700; color: #f5576c;">@stats.Admins</div>
+                        <div style="color: #7f8c8d; font-size: 0.75rem;">Admins</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-gamepad" style="color: #11998e;"></i>
+                <h3>@stats.PublishedGames</h3>
+                <p>Published Games</p>
+                <small style="color: #7f8c8d;">
+                    <i class="fas fa-box"></i> @stats.TotalGames Total Games | 
+                    <i class="fas fa-folder"></i> @stats.TotalCategories Categories
+                </small>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-play-circle" style="color: #f5576c;"></i>
+                <h3>@(((int)stats.TotalPlays).ToString("N0"))</h3>
+                <p>Total Game Plays</p>
+                <small style="color: #7f8c8d;">
+                    <i class="fas fa-trophy"></i> Engagement Metric
+                </small>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-question-circle" style="color: #4facfe;"></i>
+                <h3>@totalQuizAttempts</h3>
+                <p>Quiz Attempts</p>
+                <div style="margin-top: 10px; padding: 10px; background: rgba(79, 172, 254, 0.1); border-radius: 8px;">
+                    <div style="font-size: 1.2rem; font-weight: 700; color: #4facfe;">@quizSuccessRate%</div>
+                    <div style="font-size: 0.75rem; color: #7f8c8d;">Success Rate (@correctAnswers correct)</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-clock" style="color: #fa709a;"></i>
+                <h3>@(((int)stats.TotalSessions).ToString("N0"))</h3>
+                <p>Total Sessions</p>
+                <div style="margin-top: 10px; padding: 10px; background: rgba(250, 112, 154, 0.1); border-radius: 8px;">
+                    <div style="font-size: 1.2rem; font-weight: 700; color: #fa709a;">@stats.TodaySessions</div>
+                    <div style="font-size: 0.75rem; color: #7f8c8d;">Active Today</div>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-star" style="color: #fee140;"></i>
+                <h3>@(((double)stats.AverageRating).ToString("F1")) <i class="fas fa-star" style="font-size: 1.2rem; color: #fee140;"></i></h3>
+                <p>Average Rating</p>
+                <small style="color: #7f8c8d;">
+                    <i class="fas fa-users"></i> Based on @stats.TotalRatings ratings
+                </small>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-heart" style="color: #fa709a;"></i>
+                <h3>@stats.TotalFavorites</h3>
+                <p>Total Favorites</p>
+                <small style="color: #7f8c8d;">
+                    <i class="fas fa-bookmark"></i> User Bookmarks
+                </small>
+            </div>
+
+            <div class="stat-card">
+                <i class="fas fa-folder-open" style="color: #4facfe;"></i>
+                <h3>@stats.TotalCategories</h3>
+                <p>Active Categories</p>
+                <small style="color: #7f8c8d;">
+                    <i class="fas fa-check-circle"></i> Content Areas
+                </small>
+            </div>
+        </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Loading statistics...
+        </div>
+    }
+
+    @if (ViewBag.TopChildren != null && ViewBag.TopChildren.Count > 0)
+    {
+        <div class="card">
+            <h3><i class="fas fa-trophy" style="color: #fee140;"></i> Top 10 Performers</h3>
+            <p style="color: #7f8c8d; margin-bottom: 20px;">Highest scoring children on the platform</p>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">Rank</th>
+                            <th>Student Name</th>
+                            <th style="text-align: center;"><i class="fas fa-coins"></i> Total Points</th>
+                            <th style="text-align: center;"><i class="fas fa-layer-group"></i> Level</th>
+                            <th style="text-align: center;"><i class="fas fa-gamepad"></i> Games Played</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{ int rank = 1; }
+                        @foreach (var child in ViewBag.TopChildren)
+                        {
+                            var medalColor = rank == 1 ? "#FFD700" : rank == 2 ? "#C0C0C0" : rank == 3 ? "#CD7F32" : "#95a5a6";
+                            var medal = rank <= 3 ? "fa-medal" : "fa-hashtag";
+                            <tr style="@(rank <= 3 ? "background: linear-gradient(90deg, rgba(102, 126, 234, 0.05), transparent);" : "")">
+                                <td style="text-align: center;">
+                                    <i class="fas @medal" style="color: @medalColor; font-size: 1.3rem;"></i>
+                                    <span style="font-weight: 700; margin-left: 5px;">@rank</span>
+                                </td>
+                                <td>
+                                    <strong style="color: #2c3e50;">@child.FullName</strong>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge badge-success" style="font-size: 0.95rem;">
+                                        @child.TotalPoints.ToString("N0") pts
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge badge-info" style="font-size: 0.95rem;">
+                                        Level @child.Level
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <strong style="color: #667eea;">@child.GamesPlayed</strong>
+                                </td>
+                            </tr>
+                            rank++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card" style="text-align: center; padding: 40px;">
+            <i class="fas fa-user-graduate" style="font-size: 3rem; color: #e9ecef; margin-bottom: 15px;"></i>
+            <p style="color: #7f8c8d; margin: 0;">No child users registered yet</p>
+        </div>
+    }
+
+    @if (ViewBag.DailyStats != null && ViewBag.DailyStats.Count > 0)
+    {
+        <div class="card">
+            <h3><i class="fas fa-calendar-alt" style="color: #4facfe;"></i> Daily Activity Trends</h3>
+            <p style="color: #7f8c8d; margin-bottom: 20px;">User login sessions over the past 7 days</p>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-calendar"></i> Date</th>
+                            <th style="text-align: center;"><i class="fas fa-sign-in-alt"></i> Sessions</th>
+                            <th style="text-align: center;"><i class="fas fa-chart-bar"></i> Activity</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int maxSessions = 0;
+                            foreach (var s in ViewBag.DailyStats)
+                            {
+                                if (s.Count > maxSessions)
+                                {
+                                    maxSessions = s.Count;
+                                }
+                            }
+                        }
+                        @foreach (DailyStatViewModel stat in ViewBag.DailyStats)
+                        {
+                            var percentage = maxSessions > 0 ? (stat.Count * 100 / maxSessions) : 0;
+                            var barColor = percentage > 75 ? "#11998e" : percentage > 50 ? "#4facfe" : percentage > 25 ? "#f093fb" : "#95a5a6";
+                            <tr>
+                                <td>
+                                    <strong>@(stat.Date.HasValue ? stat.Date.Value.ToString("dddd, MMM dd") : "N/A")</strong>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span class="badge badge-primary" style="font-size: 0.95rem;">
+                                        @stat.Count sessions
+                                    </span>
+                                </td>
+                                <td style="text-align: center; padding: 10px 20px;">
+                                    <div style="background: #f0f0f0; border-radius: 10px; height: 25px; position: relative; overflow: hidden;">
+                                        <div style="background: @barColor; width: @percentage%; height: 100%; border-radius: 10px; transition: width 0.5s ease;"></div>
+                                        <span style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-weight: 600; color: #2c3e50; font-size: 0.85rem;">
+                                            @percentage%
+                                        </span>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card" style="text-align: center; padding: 40px;">
+            <i class="fas fa-chart-line" style="font-size: 3rem; color: #e9ecef; margin-bottom: 15px;"></i>
+            <p style="color: #7f8c8d; margin: 0;">No activity data available for the past 7 days</p>
+        </div>
+    }
+
+    <div style="margin-top: 30px;">
+        <a href="@Url.Action("Dashboard")" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+

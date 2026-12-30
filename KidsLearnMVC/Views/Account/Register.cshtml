@@ -1,0 +1,407 @@
+@model KidsLearnMVC.Models.ViewModels.RegisterViewModel
+@{
+    ViewBag.Title = "Register";
+}
+
+<style>
+    .register-wrapper {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem 0;
+    }
+
+    .register-card {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        max-width: 550px;
+        width: 100%;
+        overflow: hidden;
+    }
+
+    .register-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 2rem;
+        text-align: center;
+        color: white;
+    }
+
+    .register-header i {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .register-header h2 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 0 0 0.5rem 0;
+        color: white;
+    }
+
+    .register-header p {
+        margin: 0;
+        opacity: 0.95;
+        font-size: 0.95rem;
+    }
+
+    .register-body {
+        padding: 2rem;
+        max-height: 70vh;
+        overflow-y: auto;
+    }
+
+    .form-group-register {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group-register label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #333;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .input-with-icon {
+        position: relative;
+    }
+
+    .input-with-icon i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        font-size: 1rem;
+    }
+
+    .form-group-register input,
+    .form-group-register select {
+        width: 100%;
+        padding: 0.9rem 1rem 0.9rem 3rem;
+        border: 2px solid #e9ecef;
+        border-radius: 12px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-group-register input:focus,
+    .form-group-register select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-row-register {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .btn-register-submit {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .btn-register-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .register-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #e9ecef;
+        color: #666;
+    }
+
+    .register-footer a {
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .register-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .error {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+
+    .error-summary {
+        background: #fee;
+        border: 1px solid #fcc;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+        color: #c33;
+    }
+
+    small {
+        color: #999;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+        display: block;
+    }
+</style>
+
+<div class="register-wrapper">
+    <div class="register-card">
+        <div class="register-header">
+            <i class="fas fa-user-plus"></i>
+            <h2>Create Your Account</h2>
+            <p>Join KidsLearn and start your learning adventure!</p>
+        </div>
+
+        <div class="register-body">
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "error-summary" })
+
+            <div class="form-group-register">
+                <label for="userTypeSelect">Account Type</label>
+                <div class="input-with-icon">
+                    <i class="fas fa-users"></i>
+                    @Html.DropDownListFor(m => m.UserType, 
+                        new SelectList(new[] {
+                            new { Value = "child", Text = "Child (Ages 5-12)" },
+                            new { Value = "parent", Text = "Parent" },
+                            new { Value = "admin", Text = "Admin" }
+                        }, "Value", "Text", Model != null ? Model.UserType : ""), 
+                        "-- Select Account Type --", 
+                        new { @class = "form-control", id = "userTypeSelect", onchange = "toggleFields()", required = "required" })
+                </div>
+                @Html.ValidationMessageFor(m => m.UserType, "", new { @class = "error" })
+            </div>
+
+            <div class="form-row-register">
+                <div class="form-group-register">
+                    <label for="FirstName">First Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", placeholder = "First Name", id = "FirstName" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "error" })
+                </div>
+                
+                <div class="form-group-register">
+                    <label for="LastName">Last Name</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-user"></i>
+                        @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", placeholder = "Last Name", id = "LastName" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "error" })
+                </div>
+            </div>
+
+            <div id="adultFields" style="display:none;">
+                <div class="form-group-register">
+                    <label for="Email">Email Address <span style="color: red;">*</span></label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        @Html.TextBoxFor(m => m.Email, new { @class = "form-control", type = "email", placeholder = "your@email.com", id = "Email" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "error" })
+                </div>
+
+                <div class="form-row-register">
+                    <div class="form-group-register">
+                        <label for="Password">Password <span style="color: red;">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Min 6 characters", id = "Password" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "error" })
+                    </div>
+                    
+                    <div class="form-group-register">
+                        <label for="ConfirmPassword">Confirm Password <span style="color: red;">*</span></label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Confirm Password", id = "ConfirmPassword" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "error" })
+                    </div>
+                </div>
+            </div>
+
+            <div id="childFields" style="display:none;">
+                <div class="form-row-register">
+                    <div class="form-group-register">
+                        <label for="Username">Username (for login)</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-user-circle"></i>
+                            @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Choose a username", id = "Username" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Username, "", new { @class = "error" })
+                    </div>
+                    
+                    <div class="form-group-register">
+                        <label for="Age">Age</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-birthday-cake"></i>
+                            @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number", min = "5", max = "12", placeholder = "5-12", id = "Age" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.Age, "", new { @class = "error" })
+                    </div>
+                </div>
+
+                <div class="form-row-register">
+                    <div class="form-group-register">
+                        <label for="PIN">PIN (4 digits)</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-key"></i>
+                            @Html.TextBoxFor(m => m.PIN, new { @class = "form-control", placeholder = "Enter 4-digit PIN", maxlength = "4", type = "password", id = "PIN" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.PIN, "", new { @class = "error" })
+                        <small>Used for child login</small>
+                    </div>
+                    
+                    <div class="form-group-register">
+                        <label for="ConfirmPIN">Confirm PIN</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-key"></i>
+                            @Html.TextBoxFor(m => m.ConfirmPIN, new { @class = "form-control", placeholder = "Re-enter PIN", maxlength = "4", type = "password", id = "ConfirmPIN" })
+                        </div>
+                        @Html.ValidationMessageFor(m => m.ConfirmPIN, "", new { @class = "error" })
+                    </div>
+                </div>
+
+                <div class="form-group-register">
+                    <label for="ParentEmail">Parent Email (Optional)</label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-envelope"></i>
+                        @Html.TextBoxFor(m => m.ParentEmail, new { @class = "form-control", type = "email", placeholder = "parent@email.com", id = "ParentEmail" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.ParentEmail, "", new { @class = "error" })
+                    <small>Link this account to a parent for monitoring</small>
+                </div>
+            </div>
+
+            <div id="adminFields" style="display:none;">
+                <div class="form-group-register">
+                    <label for="AdminCode">Admin Code <span style="color: red;">*</span></label>
+                    <div class="input-with-icon">
+                        <i class="fas fa-shield-alt"></i>
+                        @Html.TextBoxFor(m => m.AdminCode, new { @class = "form-control", placeholder = "Enter Admin Code", id = "AdminCode" })
+                    </div>
+                    @Html.ValidationMessageFor(m => m.AdminCode, "", new { @class = "error" })
+                    <small>Contact administrator for the admin code. The admin code is: <strong>ADMIN2025</strong></small>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register-submit">
+                <i class="fas fa-check"></i> Create Account
+            </button>
+        }
+
+            <div class="register-footer">
+                Already have an account? <a href="@Url.Action("Login", "Account")"><i class="fas fa-sign-in-alt"></i> Login here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function toggleFields() {
+            var userType = document.getElementById('userTypeSelect').value;
+            var isAdultType = (userType === 'parent' || userType === 'admin');
+            var isChildType = userType === 'child';
+            var isAdminType = userType === 'admin';
+            
+            // Show/hide field sections
+            document.getElementById('adultFields').style.display = isAdultType ? 'block' : 'none';
+            document.getElementById('childFields').style.display = isChildType ? 'block' : 'none';
+            document.getElementById('adminFields').style.display = isAdminType ? 'block' : 'none';
+            
+            // Set required attributes for adult fields
+            document.getElementById('Email').required = isAdultType;
+            document.getElementById('Password').required = isAdultType;
+            document.getElementById('ConfirmPassword').required = isAdultType;
+            
+            // Set required attributes for child fields
+            document.getElementById('Username').required = isChildType;
+            document.getElementById('PIN').required = isChildType;
+            document.getElementById('Age').required = isChildType;
+            
+            // Set required attribute for admin code
+            document.getElementById('AdminCode').required = isAdminType;
+            
+            // Clear values in hidden fields to prevent validation issues
+            if (!isAdultType) {
+                document.getElementById('Email').value = '';
+                document.getElementById('Password').value = '';
+                document.getElementById('ConfirmPassword').value = '';
+            }
+            if (!isChildType) {
+                document.getElementById('Username').value = '';
+                document.getElementById('PIN').value = '';
+                document.getElementById('ConfirmPIN').value = '';
+                document.getElementById('Age').value = '';
+            }
+            if (!isAdminType) {
+                document.getElementById('AdminCode').value = '';
+            }
+        }
+
+        // Call toggleFields on page load to show fields if user type is already selected
+        $(document).ready(function() {
+            toggleFields();
+            
+            // Add form validation on submit
+            $('form').on('submit', function(e) {
+                var userType = document.getElementById('userTypeSelect').value;
+                
+                if (userType === 'admin') {
+                    var email = $('#Email').val();
+                    var password = $('#Password').val();
+                    var confirmPassword = $('#ConfirmPassword').val();
+                    var adminCode = $('#AdminCode').val();
+                    
+                    if (!email || !password || !confirmPassword || !adminCode) {
+                        alert('Please fill in all required fields for admin registration.');
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    if (password !== confirmPassword) {
+                        alert('Password and Confirm Password must match.');
+                        e.preventDefault();
+                        return false;
+                    }
+                    
+                    if (password.length < 6) {
+                        alert('Password must be at least 6 characters long.');
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+            });
+        });
+    </script>
+}
+

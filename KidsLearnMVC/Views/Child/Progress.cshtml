@@ -1,0 +1,122 @@
+@model IEnumerable<KidsLearnMVC.Models.UserGameProgress>
+@{
+    ViewBag.Title = "My Progress";
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-chart-line"></i> My Progress</h1>
+        <p>Track your learning journey and see how far you've come!</p>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <h2 style="color: #333; margin-bottom: 1.5rem;"><i class="fas fa-trophy"></i> Your Achievements</h2>
+            
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                <div class="stat-box points-box">
+                    <i class="fas fa-gamepad" style="font-size: 2rem;"></i>
+                    <h3>@Model.Count()</h3>
+                    <p>Games Played</p>
+                </div>
+                <div class="stat-box streak-box">
+                    <i class="fas fa-check-circle" style="font-size: 2rem;"></i>
+                    <h3>@Model.Sum(p => p.Correct)</h3>
+                    <p>Correct Answers</p>
+                </div>
+                <div class="stat-box rank-box">
+                    <i class="fas fa-play-circle" style="font-size: 2rem;"></i>
+                    <h3>@Model.Sum(p => p.Plays)</h3>
+                    <p>Total Plays</p>
+                </div>
+                <div class="stat-box level-box">
+                    <i class="fas fa-percentage" style="font-size: 2rem;"></i>
+                    <h3>@((Model.Sum(p => p.Correct) * 100 / Math.Max(1, Model.Sum(p => p.Correct) + Model.Sum(p => p.Wrong))))%</h3>
+                    <p>Average Accuracy</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <h2 style="color: #333; margin-bottom: 1.5rem;"><i class="fas fa-list"></i> Game-by-Game Progress</h2>
+            
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-gamepad"></i> Game</th>
+                            <th><i class="fas fa-folder"></i> Category</th>
+                            <th><i class="fas fa-play"></i> Plays</th>
+                            <th><i class="fas fa-check"></i> Correct</th>
+                            <th><i class="fas fa-times"></i> Wrong</th>
+                            <th><i class="fas fa-percentage"></i> Accuracy</th>
+                            <th><i class="fas fa-fire"></i> Best Streak</th>
+                            <th><i class="fas fa-clock"></i> Last Played</th>
+                            <th><i class="fas fa-cog"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var progress in Model)
+                        {
+                            var accuracy = (progress.Correct + progress.Wrong) > 0 
+                                ? (progress.Correct * 100) / (progress.Correct + progress.Wrong) 
+                                : 0;
+                            
+                            var accuracyColor = accuracy >= 80 ? "#4caf50" : accuracy >= 60 ? "#ffa500" : "#f44336";
+                            
+                            <tr>
+                                <td style="font-weight: 600; color: #333;">@progress.Game.Name</td>
+                                <td>
+                                    <span style="background: linear-gradient(45deg, #ff6b6b, #ffa500); color: white; padding: 0.25rem 0.6rem; border-radius: 12px; font-size: 0.85rem;">
+                                        @progress.Game.Category.Name
+                                    </span>
+                                </td>
+                                <td style="text-align: center; font-weight: 600;">@progress.Plays</td>
+                                <td style="text-align: center; color: #4caf50; font-weight: 600;">@progress.Correct</td>
+                                <td style="text-align: center; color: #f44336; font-weight: 600;">@progress.Wrong</td>
+                                <td style="text-align: center;">
+                                    <div style="display: inline-block; background: @accuracyColor; color: white; padding: 0.25rem 0.6rem; border-radius: 12px; font-weight: 600; font-size: 0.9rem;">
+                                        @accuracy%
+                                    </div>
+                                </td>
+                                <td style="text-align: center; color: #ff6b6b; font-weight: 600;">
+                                    <i class="fas fa-fire"></i> @progress.BestStreak
+                                </td>
+                                <td style="text-align: center; color: #666; font-size: 0.9rem;">
+                                    @(progress.LastPlayed.HasValue ? progress.LastPlayed.Value.ToString("MMM dd, yyyy") : "Never")
+                                </td>
+                                <td style="text-align: center;">
+                                    <a href="@Url.Action("PlayGame", "Child", new { id = progress.GameId })" class="btn" style="width: auto; padding: 0.4rem 0.8rem; font-size: 0.85rem; background: linear-gradient(45deg, #2196f3, #03dac6);">
+                                        <i class="fas fa-play"></i> Play Again
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="@Url.Action("Games", "Child")" class="btn" style="width: auto; background: linear-gradient(45deg, #ff6b6b, #ffa500);">
+                <i class="fas fa-gamepad"></i> Browse More Games
+            </a>
+            <a href="@Url.Action("Dashboard", "Child")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+                <i class="fas fa-tachometer-alt"></i> Back to Dashboard
+            </a>
+        </div>
+    }
+    else
+    {
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 4rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <i class="fas fa-chart-line" style="font-size: 5rem; color: #ddd; margin-bottom: 1rem;"></i>
+            <h3 style="color: #666; font-size: 1.8rem; margin-bottom: 1rem;">No Progress Yet</h3>
+            <p style="color: #999; font-size: 1.1rem; margin-bottom: 2rem;">Start playing games to track your learning journey!</p>
+            <a href="@Url.Action("Games", "Child")" class="btn" style="width: auto;">
+                <i class="fas fa-gamepad"></i> Browse Games
+            </a>
+        </div>
+    }
+</div>
+

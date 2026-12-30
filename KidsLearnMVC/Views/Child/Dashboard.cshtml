@@ -1,0 +1,369 @@
+@model KidsLearnMVC.Models.User
+@using KidsLearnMVC.Helpers
+@{
+    ViewBag.Title = "Child Dashboard";
+}
+
+<div class="container">
+    <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1><i class="fas fa-tachometer-alt"></i> Welcome, @Model.FirstName!</h1>
+            <p>Keep up the great work! <i class="fas fa-star" style="color: #ffd700;"></i></p>
+        </div>
+        <div style="text-align: right;">
+            <small style="color: #999; font-size: 0.85rem;">
+                <i class="fas fa-clock"></i> Last updated: @DateTime.Now.ToString("MMM dd, yyyy h:mm tt")
+            </small>
+        </div>
+    </div>
+
+    <!-- Level Progress Card - Softer Gradient -->
+    <div style="background: linear-gradient(135deg, @Model.LevelColor 0%, rgba(102, 126, 234, 0.85) 100%); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; color: white; box-shadow: 0 10px 30px rgba(0,0,0,0.15);">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+            <div style="font-size: 5rem; margin-bottom: 0.5rem;">@Model.LevelEmoji</div>
+            <h2 style="color: white; font-size: 2rem; margin-bottom: 0.5rem;">@Model.LevelName</h2>
+            <p style="opacity: 0.9; font-size: 1.1rem;">Level @Model.CurrentLevel</p>
+        </div>
+        
+        @if (Model.CurrentLevel < 6)
+        {
+            <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span style="font-weight: 600;">Progress to Next Level</span>
+                    <span style="font-weight: 800;">@Model.LevelProgress%</span>
+                </div>
+                <div style="background: rgba(0,0,0,0.2); border-radius: 10px; height: 30px; overflow: hidden; margin-bottom: 0.5rem;">
+                    <div style="background: linear-gradient(90deg, #4caf50, #8bc34a); height: 100%; width: @Model.LevelProgress%; transition: width 0.5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 0.5rem;">
+                        <span style="color: white; font-weight: 700; font-size: 0.9rem;">@Model.LevelProgress%</span>
+                    </div>
+                </div>
+                <div style="text-align: center;">
+                    <span style="font-size: 0.95rem; opacity: 0.9;">
+                        <strong>@Model.PointsToNextLevel</strong> more points to reach 
+                        <strong>@LevelHelper.GetLevelName(Model.CurrentLevel + 1)</strong> 
+                        @LevelHelper.GetLevelEmoji(Model.CurrentLevel + 1)
+                    </span>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px; text-align: center;">
+                <h3 style="color: white; margin: 0;">🎉 Maximum Level Reached! 🎉</h3>
+                <p style="margin: 0.5rem 0 0 0; opacity: 0.9;">You're a Champion! Keep playing to maintain your rank!</p>
+            </div>
+        }
+    </div>
+
+    <!-- Metric Cards - Centered & Balanced -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; max-width: 100%;">
+        <div style="background: linear-gradient(135deg, #fff 0%, #f8f9ff 100%); padding: 2rem; border-radius: 20px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; border: 2px solid transparent;"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 30px rgba(0,0,0,0.12)'; this.style.borderColor='#ffd700'"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(0,0,0,0.08)'; this.style.borderColor='transparent'">
+            <i class="fas fa-star" style="font-size: 2.5rem; color: #ffd700; margin-bottom: 1rem;"></i>
+            <h3 style="font-size: 3rem; font-weight: 900; color: #333; margin: 0.5rem 0;">@Model.TotalPoints</h3>
+            <p style="color: #666; font-size: 1rem; font-weight: 600; margin: 0;">Total Points</p>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #fff 0%, #fff0f0 100%); padding: 2rem; border-radius: 20px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; border: 2px solid transparent;"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 30px rgba(0,0,0,0.12)'; this.style.borderColor='#ff6b6b'"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(0,0,0,0.08)'; this.style.borderColor='transparent'">
+            <i class="fas fa-fire" style="font-size: 2.5rem; color: #ff6b6b; margin-bottom: 1rem;"></i>
+            <h3 style="font-size: 3rem; font-weight: 900; color: #333; margin: 0.5rem 0;">@ViewBag.CurrentStreak</h3>
+            <p style="color: #666; font-size: 1rem; font-weight: 600; margin: 0;">Current Streak</p>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #fff 0%, #f0fff0 100%); padding: 2rem; border-radius: 20px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; border: 2px solid transparent;"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 30px rgba(0,0,0,0.12)'; this.style.borderColor='#4caf50'"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(0,0,0,0.08)'; this.style.borderColor='transparent'">
+            <i class="fas fa-gamepad" style="font-size: 2.5rem; color: #4caf50; margin-bottom: 1rem;"></i>
+            <h3 style="font-size: 3rem; font-weight: 900; color: #333; margin: 0.5rem 0;">@ViewBag.TotalGamesPlayed</h3>
+            <p style="color: #666; font-size: 1rem; font-weight: 600; margin: 0;">Games Played</p>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #fff 0%, #f8f0ff 100%); padding: 2rem; border-radius: 20px; text-align: center; box-shadow: 0 5px 20px rgba(0,0,0,0.08); transition: all 0.3s ease; border: 2px solid transparent;"
+             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 10px 30px rgba(0,0,0,0.12)'; this.style.borderColor='#9c27b0'"
+             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 20px rgba(0,0,0,0.08)'; this.style.borderColor='transparent'">
+            <div style="font-size: 2.5rem; margin-bottom: 1rem;">@Model.LevelEmoji</div>
+            <h3 style="font-size: 2rem; font-weight: 900; color: #333; margin: 0.5rem 0;">@Model.LevelName</h3>
+            <p style="color: #666; font-size: 1rem; font-weight: 600; margin: 0;">Current Rank</p>
+        </div>
+    </div>
+
+    <!-- Level Badges/Achievements -->
+    <div class="card" style="margin-bottom: 2rem;">
+        <h3><i class="fas fa-trophy"></i> Level Achievements</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">Unlock all 6 trophy levels by earning points!</p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            @for (int level = 1; level <= 6; level++)
+            {
+                var isUnlocked = Model.CurrentLevel >= level;
+                var levelEmoji = LevelHelper.GetLevelEmoji(level);
+                var levelName = LevelHelper.GetLevelName(level);
+                var levelColor = LevelHelper.GetLevelColor(level);
+                var pointsNeeded = (level - 1) * 100;
+                
+                <div style="background: @(isUnlocked ? levelColor : "#e9ecef"); padding: 1.5rem; border-radius: 15px; text-align: center; position: relative; box-shadow: 0 4px 10px rgba(0,0,0,0.1); @(isUnlocked ? "" : "opacity: 0.5; filter: grayscale(100%);")">
+                    @if (Model.CurrentLevel == level)
+                    {
+                        <div style="position: absolute; top: -10px; right: -10px; background: #4caf50; color: white; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+                            <i class="fas fa-check"></i>
+                        </div>
+                    }
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">@levelEmoji</div>
+                    <div style="font-weight: 800; color: @(isUnlocked ? "white" : "#666"); margin-bottom: 0.25rem;">@levelName</div>
+                    <div style="font-size: 0.85rem; color: @(isUnlocked ? "rgba(255,255,255,0.9)" : "#999");">
+                        @if (isUnlocked)
+                        {
+                            <span><i class="fas fa-star"></i> Unlocked!</span>
+                        }
+                        else
+                        {
+                            <span><i class="fas fa-lock"></i> @pointsNeeded pts</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- Recent Progress - Full Width Professional Table -->
+    <div style="margin-bottom: 2rem;">
+        <div class="card" style="padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="color: #333; margin: 0; font-size: 1.8rem;">
+                    <i class="fas fa-chart-line" style="color: #667eea;"></i> Recent Progress
+                </h2>
+                @if (ViewBag.Progress != null && ViewBag.Progress.Count > 0)
+                {
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600;">
+                        @ViewBag.Progress.Count Games Tracked
+                    </span>
+                }
+            </div>
+            
+            @if (ViewBag.Progress != null && ViewBag.Progress.Count > 0)
+            {
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 1rem;">
+                        <thead>
+                            <tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                                <th style="padding: 1.2rem 1.5rem; text-align: left; border-top-left-radius: 15px; font-weight: 700; font-size: 1.1rem;">
+                                    <i class="fas fa-gamepad"></i> Game
+                                </th>
+                                <th style="padding: 1.2rem 1.5rem; text-align: center; font-weight: 700; font-size: 1.1rem;">
+                                    <i class="fas fa-play-circle"></i> Plays
+                                </th>
+                                <th style="padding: 1.2rem 1.5rem; text-align: center; font-weight: 700; font-size: 1.1rem;">
+                                    <i class="fas fa-bullseye"></i> Score
+                                </th>
+                                <th style="padding: 1.2rem 1.5rem; text-align: center; font-weight: 700; font-size: 1.1rem;">
+                                    <i class="fas fa-percentage"></i> Success Rate
+                                </th>
+                                <th style="padding: 1.2rem 1.5rem; text-align: center; font-weight: 700; font-size: 1.1rem;">
+                                    <i class="fas fa-clock"></i> Total Time
+                                </th>
+                                <th style="padding: 1.2rem 1.5rem; text-align: center; border-top-right-radius: 15px; font-weight: 700; font-size: 1.1rem;">
+                                    <i class="fas fa-calendar-alt"></i> Last Played
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody style="background: white;">
+                            @{
+                                var rowIndex = 0;
+                            }
+                            @foreach (var prog in ViewBag.Progress)
+                            {
+                                var totalQuestions = prog.Correct + prog.Wrong;
+                                var hours = prog.TotalSeconds / 3600;
+                                var minutes = (prog.TotalSeconds % 3600) / 60;
+                                var seconds = prog.TotalSeconds % 60;
+                                var timeDisplay = hours > 0 
+                                    ? string.Format("{0}h {1}m", hours, minutes)
+                                    : minutes > 0 
+                                        ? string.Format("{0}m {1}s", minutes, seconds)
+                                        : string.Format("{0}s", seconds);
+                                
+                                var lastPlayedDate = prog.LastPlayed != null 
+                                    ? ((DateTime)prog.LastPlayed).ToString("MMM dd, yyyy")
+                                    : "N/A";
+                                
+                                var rowBgColor = rowIndex % 2 == 0 ? "#ffffff" : "#f8f9fa";
+                                rowIndex++;
+                                
+                                <tr style="background: @rowBgColor; border-bottom: 1px solid #e9ecef; transition: all 0.3s ease;" 
+                                    onmouseover="this.style.background='#e3f2fd'; this.style.transform='scale(1.01)'"
+                                    onmouseout="this.style.background='@rowBgColor'; this.style.transform='scale(1)'">
+                                    
+                                    <td style="padding: 1.5rem; font-weight: 700; color: #333; font-size: 1.1rem;">
+                                        <div style="display: flex; align-items: center; gap: 1rem;">
+                                            <div style="background: linear-gradient(135deg, #667eea, #764ba2); width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);">
+                                                <i class="fas fa-gamepad" style="color: white; font-size: 1.5rem;"></i>
+                                            </div>
+                                            <span>@prog.Game.Name</span>
+                                        </div>
+                                    </td>
+                                    
+                                    <td style="padding: 1.5rem; text-align: center;">
+                                        <div style="display: inline-block; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 0.6rem 1.2rem; border-radius: 20px; font-weight: 800; font-size: 1.3rem; box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);">
+                                            @prog.Plays
+                                        </div>
+                                    </td>
+                                    
+                                    <td style="padding: 1.5rem; text-align: center;">
+                                        <div style="font-size: 1.2rem;">
+                                            <span style="color: #4caf50; font-weight: 800; font-size: 1.4rem;">@prog.Correct</span>
+                                            <span style="color: #999; margin: 0 0.3rem;"> / </span>
+                                            <span style="color: #666; font-weight: 700;">@totalQuestions</span>
+                                        </div>
+                                        <div style="color: #999; font-size: 0.85rem; margin-top: 0.3rem;">
+                                            <i class="fas fa-check-circle" style="color: #4caf50;"></i> Correct: @prog.Correct
+                                            <span style="margin: 0 0.5rem;">|</span>
+                                            <i class="fas fa-times-circle" style="color: #f44336;"></i> Wrong: @prog.Wrong
+                                        </div>
+                                    </td>
+                                    
+                                    <td style="padding: 1.5rem; text-align: center;">
+                                        <div style="display: flex; flex-direction: column; align-items: center; gap: 0.8rem;">
+                                            <span style="font-weight: 900; font-size: 1.8rem; color: @(prog.ProgressPercent >= 80 ? "#4caf50" : prog.ProgressPercent >= 60 ? "#ff9800" : "#f44336");">
+                                                @prog.ProgressPercent%
+                                            </span>
+                                            <div style="width: 120px; height: 10px; background: #e0e0e0; border-radius: 10px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);">
+                                                <div style="width: @prog.ProgressPercent%; height: 100%; background: linear-gradient(90deg, @(prog.ProgressPercent >= 80 ? "#4caf50" : prog.ProgressPercent >= 60 ? "#ff9800" : "#f44336"), @(prog.ProgressPercent >= 80 ? "#8bc34a" : prog.ProgressPercent >= 60 ? "#ffa726" : "#e57373")); transition: width 0.5s ease; box-shadow: 0 2px 6px rgba(0,0,0,0.2);"></div>
+                                            </div>
+                                            @if (prog.ProgressPercent >= 80)
+                                            {
+                                                <span style="background: #d4edda; color: #155724; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                                                    <i class="fas fa-star"></i> Excellent!
+                                                </span>
+                                            }
+                                            else if (prog.ProgressPercent >= 60)
+                                            {
+                                                <span style="background: #fff3cd; color: #856404; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                                                    <i class="fas fa-thumbs-up"></i> Good Job!
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span style="background: #f8d7da; color: #721c24; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.8rem; font-weight: 600;">
+                                                    <i class="fas fa-redo"></i> Keep Trying!
+                                                </span>
+                                            }
+                                        </div>
+                                    </td>
+                                    
+                                    <td style="padding: 1.5rem; text-align: center;">
+                                        <div style="display: inline-block; background: rgba(255, 159, 64, 0.15); color: #ff9f40; padding: 0.7rem 1.3rem; border-radius: 20px; font-weight: 800; font-size: 1.3rem; border: 2px solid rgba(255, 159, 64, 0.4); box-shadow: 0 3px 8px rgba(255, 159, 64, 0.2);">
+                                            <i class="fas fa-clock"></i> @timeDisplay
+                                        </div>
+                                    </td>
+                                    
+                                    <td style="padding: 1.5rem; text-align: center;">
+                                        <div style="color: #666; font-weight: 600; font-size: 1rem;">
+                                            <i class="fas fa-calendar-check" style="color: #667eea;"></i> 
+                                            @lastPlayedDate
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div style="text-align: center; padding: 4rem 2rem; background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%); border-radius: 15px;">
+                    <i class="fas fa-chart-line" style="font-size: 5rem; color: #ddd; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #666; font-size: 1.5rem; margin-bottom: 0.5rem;">No progress yet!</h4>
+                    <p style="color: #999; font-size: 1.1rem;">Start playing games to track your progress here.</p>
+                    <a href="@Url.Action("Games", "Child")" class="btn" style="margin-top: 1rem; width: auto; background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <i class="fas fa-gamepad"></i> Browse Games
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- My Favorites Section -->
+    <div style="margin-bottom: 2rem;">
+        <div class="card" style="padding: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="color: #333; margin: 0; font-size: 1.8rem;">
+                    <i class="fas fa-heart" style="color: #ff6b6b;"></i> My Favorites
+                </h2>
+                @if (ViewBag.Favorites != null && ViewBag.Favorites.Count > 0)
+                {
+                    <span style="background: linear-gradient(135deg, #ff6b6b, #ee5a6f); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-weight: 600;">
+                        @ViewBag.Favorites.Count Favorites
+                    </span>
+                }
+            </div>
+            
+            @if (ViewBag.Favorites != null && ViewBag.Favorites.Count > 0)
+            {
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+                    @foreach (var fav in ViewBag.Favorites)
+                    {
+                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 20px; color: white; box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3); transition: all 0.3s ease; position: relative;"
+                             onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 12px 30px rgba(102, 126, 234, 0.4)'"
+                             onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(102, 126, 234, 0.3)'">
+                            
+                            <div style="position: absolute; top: 15px; right: 15px;">
+                                <i class="fas fa-heart" style="color: #ff6b6b; font-size: 1.5rem; animation: heartbeat 1.5s infinite;"></i>
+                            </div>
+                            
+                            <div style="margin-bottom: 1rem;">
+                                <div style="background: rgba(255,255,255,0.2); display: inline-block; padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.85rem; margin-bottom: 1rem;">
+                                    <i class="fas fa-tag"></i> @fav.Game.Category.Name
+                                </div>
+                            </div>
+                            
+                            <h3 style="color: white; font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem;">
+                                @fav.Game.Name
+                            </h3>
+                            
+                            <p style="color: rgba(255,255,255,0.9); margin-bottom: 1rem; line-height: 1.5; min-height: 60px;">
+                                @fav.Game.Description
+                            </p>
+                            
+                            <div style="display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap;">
+                                <span style="background: rgba(255,255,255,0.2); padding: 0.3rem 0.7rem; border-radius: 15px; font-size: 0.85rem;">
+                                    <i class="fas fa-star"></i> @fav.Game.Points pts
+                                </span>
+                                <span style="background: rgba(255,255,255,0.2); padding: 0.3rem 0.7rem; border-radius: 15px; font-size: 0.85rem;">
+                                    <i class="fas fa-signal"></i> @fav.Game.Difficulty
+                                </span>
+                            </div>
+                            
+                            <a href="@Url.Action("PlayGame", "Child", new { id = fav.Game.Id })" 
+                               style="display: inline-block; width: 100%; background: white; color: #667eea; padding: 0.8rem; border-radius: 15px; text-align: center; font-weight: 700; text-decoration: none; transition: all 0.3s ease;"
+                               onmouseover="this.style.background='rgba(255,255,255,0.9)'; this.style.transform='scale(1.05)'"
+                               onmouseout="this.style.background='white'; this.style.transform='scale(1)'">
+                                <i class="fas fa-play"></i> Play Now
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div style="text-align: center; padding: 4rem 2rem; background: linear-gradient(135deg, #fff0f0 0%, #fff 100%); border-radius: 15px;">
+                    <i class="fas fa-heart" style="font-size: 5rem; color: #ffcdd2; margin-bottom: 1rem;"></i>
+                    <h4 style="color: #666; font-size: 1.5rem; margin-bottom: 0.5rem;">No favorites yet!</h4>
+                    <p style="color: #999; font-size: 1.1rem;">Mark games as favorites to see them here.</p>
+                </div>
+            }
+        </div>
+    </div>
+    
+    <style>
+        @@keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+        }
+    </style>
+
+</div>
+

@@ -1,0 +1,960 @@
+@model KidsLearnMVC.Models.Game
+@{
+    ViewBag.Title = Model.Name;
+}
+
+<div class="container">
+    <div class="game-panel">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <span class="badge" style="background: linear-gradient(45deg, #ff6b6b, #ffa500); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 1rem;">
+                <i class="fas fa-tag"></i> @Model.Category.Name
+            </span>
+        </div>
+        
+        <h1 style="text-align: center; color: #333; font-size: 2.5rem; margin-bottom: 1rem;">
+            <i class="fas fa-gamepad"></i> @Model.Name
+        </h1>
+        
+        <p style="text-align: center; color: #666; font-size: 1.2rem; margin-bottom: 2rem;">
+            @Model.Description
+        </p>
+
+        <div class="stats-grid" style="margin-bottom: 2rem;">
+            <div class="stat-box points-box">
+                <i class="fas fa-star" style="font-size: 2rem;"></i>
+                <h3>@Model.Points</h3>
+                <p>Points</p>
+            </div>
+            <div class="stat-box streak-box">
+                <i class="fas fa-clock" style="font-size: 2rem;"></i>
+                <h3>@Model.EstimatedMinutes</h3>
+                <p>Minutes</p>
+            </div>
+            <div class="stat-box rank-box">
+                <i class="fas fa-signal" style="font-size: 2rem;"></i>
+                <h3>@Model.Difficulty</h3>
+                <p>Level</p>
+            </div>
+            <div class="stat-box level-box">
+                <i class="fas fa-child" style="font-size: 2rem;"></i>
+                <h3>@Model.MinAge-@Model.MaxAge</h3>
+                <p>Age Range</p>
+            </div>
+        </div>
+
+        @if (ViewBag.Progress != null)
+        {
+            var progress = ViewBag.Progress as KidsLearnMVC.Models.UserGameProgress;
+            <div style="background: rgba(255, 255, 255, 0.95); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.08);">
+                <h3 style="color: #333; margin-bottom: 1rem;"><i class="fas fa-chart-line"></i> Your Progress</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; color: #ff6b6b; font-weight: 800;">@progress.Plays</div>
+                        <div style="color: #666; font-size: 0.9rem;">Times Played</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; color: #4caf50; font-weight: 800;">@progress.Correct</div>
+                        <div style="color: #666; font-size: 0.9rem;">Correct</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; color: #2196f3; font-weight: 800;">@progress.ProgressPercent%</div>
+                        <div style="color: #666; font-size: 0.9rem;">Success Rate</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 2rem; color: #ffa500; font-weight: 800;">@progress.BestStreak</div>
+                        <div style="color: #666; font-size: 0.9rem;">Best Streak</div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 20px; text-align: center; color: white; margin-bottom: 2rem;">
+            <h2 style="color: white; margin-bottom: 1rem;"><i class="fas fa-play-circle"></i> Ready to Play?</h2>
+            <p style="margin-bottom: 1.5rem; font-size: 1.1rem;">Click start to begin this exciting educational adventure!</p>
+            
+            <div id="gameContainer" style="display: none; background: white; padding: 2rem; border-radius: 15px; color: #333; margin-bottom: 1.5rem;">
+                <h3 style="color: #333; margin-bottom: 1rem;">Game Area</h3>
+                <p style="color: #666; margin-bottom: 1rem;">This is where the game content will be displayed.</p>
+                <div id="gameContent" style="min-height: 300px; background: #f8f9fa; border-radius: 10px; padding: 2rem; margin-bottom: 1rem;">
+                    <!-- Math Game Will Be Loaded Here -->
+                    <div id="mathGame" style="display: none;">
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <h2 style="color: #333; font-size: 2rem; margin-bottom: 0.5rem;">Math Adventure</h2>
+                            <p style="color: #666;">Answer the questions correctly!</p>
+                        </div>
+
+                        <div id="questionArea" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <div style="text-align: center; margin-bottom: 1.5rem;">
+                                <div style="font-size: 3rem; font-weight: 800; color: #667eea;" id="mathQuestion">5 + 3 = ?</div>
+                            </div>
+
+                            <div id="answerButtons" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                                <!-- Answer buttons will be generated here -->
+                            </div>
+
+                            <div id="feedback" style="display: none; margin-top: 1.5rem; padding: 1rem; border-radius: 10px; text-align: center; font-weight: 700; font-size: 1.2rem;">
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; text-align: center; padding: 1rem; background: white; border-radius: 10px;">
+                            <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem;">
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Question</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;"><span id="currentQ">1</span> / 10</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Correct</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #4caf50;" id="correctDisplay">0</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Wrong</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #f44336;" id="wrongDisplay">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Memory Match Game -->
+                    <div id="memoryGame" style="display: none;">
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <h2 style="color: #333; font-size: 2rem; margin-bottom: 0.5rem;">Memory Match</h2>
+                            <p style="color: #666;">Find all matching pairs!</p>
+                        </div>
+
+                        <div id="memoryBoard" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+                            <!-- Memory cards will be generated here -->
+                        </div>
+
+                        <div style="text-align: center; padding: 1rem; background: white; border-radius: 10px;">
+                            <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem;">
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Matches</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #4caf50;" id="matchesDisplay">0 / 8</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Attempts</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;" id="attemptsDisplay">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Word Challenge Game -->
+                    <div id="wordGame" style="display: none;">
+                        <div style="text-align: center; margin-bottom: 2rem;">
+                            <h2 style="color: #333; font-size: 2rem; margin-bottom: 0.5rem;">Word Challenge</h2>
+                            <p style="color: #666;">Spell the words correctly!</p>
+                        </div>
+
+                        <div id="wordQuestionArea" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <div style="text-align: center; margin-bottom: 1.5rem;">
+                                <div style="font-size: 1.2rem; color: #999; margin-bottom: 0.5rem;">Spell this word:</div>
+                                <div style="font-size: 3rem; font-weight: 800; color: #667eea;" id="wordPrompt">APPLE</div>
+                            </div>
+
+                            <div id="wordLetters" style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                                <!-- Scrambled letter buttons will be generated here -->
+                            </div>
+
+                            <div id="wordAnswer" style="min-height: 4rem; background: #f8f9fa; border-radius: 10px; padding: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                                <!-- Selected letters will appear here -->
+                            </div>
+
+                            <div style="display: flex; gap: 1rem; justify-content: center;">
+                                <button onclick="clearWord()" class="btn" style="width: auto; background: linear-gradient(45deg, #ff9800, #ff5722);">
+                                    <i class="fas fa-undo"></i> Clear
+                                </button>
+                                <button onclick="submitWord()" class="btn" style="width: auto; background: linear-gradient(45deg, #4caf50, #8bc34a);">
+                                    <i class="fas fa-check"></i> Submit
+                                </button>
+                            </div>
+
+                            <div id="wordFeedback" style="display: none; margin-top: 1.5rem; padding: 1rem; border-radius: 10px; text-align: center; font-weight: 700; font-size: 1.2rem;">
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.5rem; text-align: center; padding: 1rem; background: white; border-radius: 10px;">
+                            <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem;">
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Word</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;"><span id="currentWord">1</span> / 10</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Correct</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #4caf50;" id="wordCorrectDisplay">0</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 0.9rem; color: #999;">Wrong</div>
+                                    <div style="font-size: 1.5rem; font-weight: 800; color: #f44336;" id="wordWrongDisplay">0</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 1rem; justify-content: center;">
+                    <button onclick="finishGame()" class="btn" style="width: auto; background: linear-gradient(45deg, #4caf50, #8bc34a);">
+                        <i class="fas fa-check"></i> Finish
+                    </button>
+                    <button onclick="resetGame()" class="btn" style="width: auto; background: linear-gradient(45deg, #ff9800, #ff5722);">
+                        <i class="fas fa-redo"></i> Reset
+                    </button>
+                </div>
+            </div>
+
+            <button onclick="startGame()" id="startBtn" class="btn" style="width: auto; background: linear-gradient(45deg, #4caf50, #8bc34a); font-size: 1.2rem; padding: 1rem 2.5rem;">
+                <i class="fas fa-play"></i> Start Game
+            </button>
+        </div>
+
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="@Url.Action("Games", "Child")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+                <i class="fas fa-arrow-left"></i> Back to Games
+            </a>
+            <a href="@Url.Action("Quiz", "Child", new { id = Model.Id })" class="btn" style="width: auto; background: linear-gradient(45deg, #ff6b6b, #ffa500);">
+                <i class="fas fa-question-circle"></i> Take Quiz
+            </a>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        var gameId = @Model.Id;
+        var startTime;
+        var correctCount = 0;
+        var wrongCount = 0;
+
+        function startGame() {
+            document.getElementById('startBtn').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            startTime = new Date();
+            
+            // Initialize game based on type
+            initializeGameContent();
+        }
+
+        var currentQuestion = 0;
+        var totalQuestions = 10;
+        var questions = [];
+        var currentAnswer = 0;
+
+        function initializeGameContent() {
+            var gameType = '@Model.Type'.toLowerCase();
+            var gameName = '@Model.Name'.toLowerCase();
+            
+            // Hide all games first
+            document.getElementById('mathGame').style.display = 'none';
+            document.getElementById('memoryGame').style.display = 'none';
+            document.getElementById('wordGame').style.display = 'none';
+            
+            // Load appropriate game based on type or name
+            if (gameType.includes('math') || gameName.includes('math')) {
+                initializeMathGame();
+            } else if (gameType.includes('memory') || gameName.includes('memory')) {
+                initializeMemoryGame();
+            } else if (gameType.includes('word') || gameName.includes('word') || gameName.includes('spell')) {
+                initializeWordGame();
+            } else {
+                // Default to math
+                initializeMathGame();
+            }
+        }
+
+        function initializeMathGame() {
+            // Generate 10 random math questions
+            questions = [];
+            for (var i = 0; i < totalQuestions; i++) {
+                questions.push(generateMathQuestion());
+            }
+            
+            // Show the math game
+            document.getElementById('mathGame').style.display = 'block';
+            currentQuestion = 0;
+            loadQuestion();
+        }
+
+        function generateMathQuestion() {
+            var operations = ['+', '-', '*'];
+            var operation = operations[Math.floor(Math.random() * operations.length)];
+            var num1, num2, answer;
+            
+            switch(operation) {
+                case '+':
+                    num1 = Math.floor(Math.random() * 50) + 1;
+                    num2 = Math.floor(Math.random() * 50) + 1;
+                    answer = num1 + num2;
+                    break;
+                case '-':
+                    num1 = Math.floor(Math.random() * 50) + 20;
+                    num2 = Math.floor(Math.random() * (num1 - 1)) + 1;
+                    answer = num1 - num2;
+                    break;
+                case '*':
+                    num1 = Math.floor(Math.random() * 10) + 2;
+                    num2 = Math.floor(Math.random() * 10) + 2;
+                    answer = num1 * num2;
+                    break;
+            }
+            
+            // Generate wrong answers
+            var wrongAnswers = [];
+            while (wrongAnswers.length < 3) {
+                var wrong = answer + Math.floor(Math.random() * 20) - 10;
+                if (wrong !== answer && wrong > 0 && !wrongAnswers.includes(wrong)) {
+                    wrongAnswers.push(wrong);
+                }
+            }
+            
+            // Shuffle answers
+            var allAnswers = [answer, ...wrongAnswers];
+            allAnswers.sort(() => Math.random() - 0.5);
+            
+            return {
+                question: num1 + ' ' + operation + ' ' + num2 + ' = ?',
+                answer: answer,
+                options: allAnswers
+            };
+        }
+
+        function loadQuestion() {
+            if (currentQuestion >= totalQuestions) {
+                finishGame();
+                return;
+            }
+            
+            var q = questions[currentQuestion];
+            currentAnswer = q.answer;
+            
+            // Update question
+            document.getElementById('mathQuestion').textContent = q.question;
+            document.getElementById('currentQ').textContent = currentQuestion + 1;
+            document.getElementById('correctDisplay').textContent = correctCount;
+            document.getElementById('wrongDisplay').textContent = wrongCount;
+            
+            // Clear feedback
+            document.getElementById('feedback').style.display = 'none';
+            
+            // Generate answer buttons
+            var buttonsHtml = '';
+            q.options.forEach(function(option) {
+                buttonsHtml += `
+                    <button onclick="checkAnswer(${option})" class="btn" style="font-size: 1.5rem; padding: 1.5rem; background: linear-gradient(45deg, #667eea, #764ba2);">
+                        ${option}
+                    </button>
+                `;
+            });
+            document.getElementById('answerButtons').innerHTML = buttonsHtml;
+        }
+
+        function checkAnswer(answer) {
+            var isCorrect = answer === currentAnswer;
+            var feedbackEl = document.getElementById('feedback');
+            
+            if (isCorrect) {
+                correctCount++;
+                feedbackEl.style.background = '#d4edda';
+                feedbackEl.style.color = '#155724';
+                feedbackEl.innerHTML = '<i class="fas fa-check-circle"></i> Correct! Great job!';
+                showFeedback('Awesome!', 'success');
+            } else {
+                wrongCount++;
+                feedbackEl.style.background = '#f8d7da';
+                feedbackEl.style.color = '#721c24';
+                feedbackEl.innerHTML = '<i class="fas fa-times-circle"></i> Wrong! The answer was ' + currentAnswer;
+                showFeedback('Try harder next time!', 'error');
+            }
+            
+            feedbackEl.style.display = 'block';
+            
+            // Disable all buttons
+            var buttons = document.getElementById('answerButtons').getElementsByTagName('button');
+            for (var i = 0; i < buttons.length; i++) {
+                buttons[i].disabled = true;
+                buttons[i].style.opacity = '0.6';
+                buttons[i].style.cursor = 'not-allowed';
+            }
+            
+            // Move to next question after 2 seconds
+            setTimeout(function() {
+                currentQuestion++;
+                loadQuestion();
+            }, 2000);
+        }
+
+        // ========== MEMORY MATCH GAME ==========
+        var memoryCards = [];
+        var memoryFlipped = [];
+        var memoryMatched = 0;
+        var memoryAttempts = 0;
+        var memoryLocked = false;
+
+        function initializeMemoryGame() {
+            // Icon pairs for memory game - using Font Awesome icons
+            var icons = [
+                'fas fa-gamepad',
+                'fas fa-star',
+                'fas fa-bullseye',
+                'fas fa-trophy',
+                'fas fa-palette',
+                'fas fa-music',
+                'fas fa-rocket',
+                'fas fa-heart'
+            ];
+            
+            // Create pairs and shuffle
+            memoryCards = [];
+            icons.forEach(function(icon) {
+                memoryCards.push({ icon: icon, id: Math.random() });
+                memoryCards.push({ icon: icon, id: Math.random() });
+            });
+            memoryCards.sort(function() { return Math.random() - 0.5; });
+            
+            // Reset counters
+            memoryMatched = 0;
+            memoryAttempts = 0;
+            memoryFlipped = [];
+            memoryLocked = false;
+            
+            // Show memory game and render board
+            document.getElementById('memoryGame').style.display = 'block';
+            renderMemoryBoard();
+        }
+
+        function renderMemoryBoard() {
+            var board = document.getElementById('memoryBoard');
+            board.innerHTML = '';
+            
+            memoryCards.forEach(function(card, index) {
+                var cardDiv = document.createElement('div');
+                cardDiv.className = 'memory-card';
+                cardDiv.setAttribute('data-index', index);
+                cardDiv.setAttribute('data-icon', card.icon);
+                cardDiv.onclick = function() { flipCard(index); };
+                cardDiv.style.cssText = `
+                    width: 100%;
+                    aspect-ratio: 1;
+                    background: linear-gradient(45deg, #667eea, #764ba2);
+                    border-radius: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 3rem;
+                    cursor: pointer;
+                    transition: all 0.3s;
+                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+                `;
+                cardDiv.innerHTML = '<i class="fas fa-question" style="color: white;"></i>';
+                board.appendChild(cardDiv);
+            });
+            
+            updateMemoryStats();
+        }
+
+        function flipCard(index) {
+            if (memoryLocked) return;
+            if (memoryFlipped.length >= 2) return;
+            
+            var cards = document.getElementsByClassName('memory-card');
+            var card = cards[index];
+            
+            // Don't flip if already flipped or matched
+            if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+            
+            // Flip the card
+            card.classList.add('flipped');
+            card.innerHTML = '<i class="' + memoryCards[index].icon + '" style="color: #667eea; font-size: 3rem;"></i>';
+            card.style.background = 'white';
+            card.style.transform = 'scale(1.05)';
+            card.style.boxShadow = '0 8px 20px rgba(0,0,0,0.2)';
+            memoryFlipped.push(index);
+            
+            // Check for match when 2 cards are flipped
+            if (memoryFlipped.length === 2) {
+                memoryAttempts++;
+                memoryLocked = true;
+                checkMemoryMatch();
+            }
+        }
+
+        function checkMemoryMatch() {
+            var cards = document.getElementsByClassName('memory-card');
+            var index1 = memoryFlipped[0];
+            var index2 = memoryFlipped[1];
+            
+            if (memoryCards[index1].icon === memoryCards[index2].icon) {
+                // Match!
+                correctCount++;
+                memoryMatched++;
+                cards[index1].classList.add('matched');
+                cards[index2].classList.add('matched');
+                cards[index1].style.background = 'linear-gradient(45deg, #d4edda, #c3e6cb)';
+                cards[index2].style.background = 'linear-gradient(45deg, #d4edda, #c3e6cb)';
+                cards[index1].style.border = '3px solid #28a745';
+                cards[index2].style.border = '3px solid #28a745';
+                cards[index1].innerHTML = '<i class="' + memoryCards[index1].icon + '" style="color: #28a745; font-size: 3rem;"></i>';
+                cards[index2].innerHTML = '<i class="' + memoryCards[index2].icon + '" style="color: #28a745; font-size: 3rem;"></i>';
+                showFeedback('🎉 Match found!', 'success');
+                
+                memoryFlipped = [];
+                memoryLocked = false;
+                updateMemoryStats();
+                
+                // Check if game is complete
+                if (memoryMatched === 8) {
+                    setTimeout(function() {
+                        showFeedback('🏆 YOU WIN! All pairs matched!', 'success');
+                        setTimeout(function() {
+                            finishGame();
+                        }, 2000);
+                    }, 500);
+                }
+            } else {
+                // No match
+                wrongCount++;
+                
+                // Shake the cards
+                cards[index1].style.animation = 'shake 0.5s';
+                cards[index2].style.animation = 'shake 0.5s';
+                showFeedback('❌ Not a match! Try again', 'error');
+                
+                setTimeout(function() {
+                    cards[index1].classList.remove('flipped');
+                    cards[index2].classList.remove('flipped');
+                    cards[index1].innerHTML = '<i class="fas fa-question" style="color: white;"></i>';
+                    cards[index2].innerHTML = '<i class="fas fa-question" style="color: white;"></i>';
+                    cards[index1].style.background = 'linear-gradient(45deg, #667eea, #764ba2)';
+                    cards[index2].style.background = 'linear-gradient(45deg, #667eea, #764ba2)';
+                    cards[index1].style.transform = 'scale(1)';
+                    cards[index2].style.transform = 'scale(1)';
+                    cards[index1].style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+                    cards[index2].style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+                    cards[index1].style.animation = '';
+                    cards[index2].style.animation = '';
+                    
+                    memoryFlipped = [];
+                    memoryLocked = false;
+                    updateMemoryStats();
+                }, 1200);
+            }
+        }
+
+        function updateMemoryStats() {
+            document.getElementById('matchesDisplay').textContent = memoryMatched + ' / 8';
+            document.getElementById('attemptsDisplay').textContent = memoryAttempts;
+        }
+
+        // ========== WORD CHALLENGE GAME ==========
+        var words = ['APPLE', 'BANANA', 'ORANGE', 'GRAPE', 'CHERRY', 'MANGO', 'PEACH', 'LEMON', 'MELON', 'BERRY'];
+        var currentWordIndex = 0;
+        var currentWordAnswer = '';
+        var userWordAnswer = [];
+
+        function initializeWordGame() {
+            // Shuffle words
+            words.sort(function() { return Math.random() - 0.5; });
+            currentWordIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            
+            // Show word game
+            document.getElementById('wordGame').style.display = 'block';
+            loadWordQuestion();
+        }
+
+        function loadWordQuestion() {
+            if (currentWordIndex >= words.length) {
+                finishGame();
+                return;
+            }
+            
+            currentWordAnswer = words[currentWordIndex];
+            userWordAnswer = [];
+            
+            // Update display
+            document.getElementById('wordPrompt').textContent = currentWordAnswer;
+            document.getElementById('currentWord').textContent = currentWordIndex + 1;
+            document.getElementById('wordCorrectDisplay').textContent = correctCount;
+            document.getElementById('wordWrongDisplay').textContent = wrongCount;
+            document.getElementById('wordFeedback').style.display = 'none';
+            document.getElementById('wordAnswer').innerHTML = '';
+            
+            // Create scrambled letters
+            var letters = currentWordAnswer.split('');
+            letters.sort(function() { return Math.random() - 0.5; });
+            
+            var lettersDiv = document.getElementById('wordLetters');
+            lettersDiv.innerHTML = '';
+            
+            letters.forEach(function(letter, index) {
+                var btn = document.createElement('button');
+                btn.className = 'word-letter-btn';
+                btn.textContent = letter;
+                btn.setAttribute('data-letter', letter);
+                btn.setAttribute('data-index', index);
+                btn.onclick = function() { selectLetter(letter, index); };
+                btn.style.cssText = `
+                    width: 60px;
+                    height: 60px;
+                    font-size: 1.5rem;
+                    font-weight: 800;
+                    background: linear-gradient(45deg, #667eea, #764ba2);
+                    color: white;
+                    border: none;
+                    border-radius: 10px;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                `;
+                btn.onmouseover = function() { this.style.transform = 'scale(1.1)'; };
+                btn.onmouseout = function() { this.style.transform = 'scale(1)'; };
+                lettersDiv.appendChild(btn);
+            });
+        }
+
+        function selectLetter(letter, index) {
+            var btn = document.querySelectorAll('.word-letter-btn')[index];
+            if (btn.disabled) return;
+            
+            btn.disabled = true;
+            btn.style.opacity = '0.3';
+            
+            userWordAnswer.push({ letter: letter, index: index });
+            
+            // Add to answer area
+            var answerDiv = document.getElementById('wordAnswer');
+            var letterSpan = document.createElement('span');
+            letterSpan.textContent = letter;
+            letterSpan.style.cssText = `
+                width: 50px;
+                height: 50px;
+                font-size: 1.5rem;
+                font-weight: 800;
+                background: white;
+                color: #667eea;
+                border: 2px solid #667eea;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            `;
+            answerDiv.appendChild(letterSpan);
+        }
+
+        function clearWord() {
+            userWordAnswer = [];
+            document.getElementById('wordAnswer').innerHTML = '';
+            
+            // Re-enable all letter buttons
+            var buttons = document.querySelectorAll('.word-letter-btn');
+            buttons.forEach(function(btn) {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            });
+        }
+
+        function submitWord() {
+            var userWord = userWordAnswer.map(function(item) { return item.letter; }).join('');
+            var feedbackEl = document.getElementById('wordFeedback');
+            
+            if (userWord === currentWordAnswer) {
+                correctCount++;
+                feedbackEl.style.background = '#d4edda';
+                feedbackEl.style.color = '#155724';
+                feedbackEl.innerHTML = '<i class="fas fa-check-circle"></i> Correct! Well done!';
+                showFeedback('Perfect spelling!', 'success');
+            } else {
+                wrongCount++;
+                feedbackEl.style.background = '#f8d7da';
+                feedbackEl.style.color = '#721c24';
+                feedbackEl.innerHTML = '<i class="fas fa-times-circle"></i> Wrong! The correct spelling is: ' + currentWordAnswer;
+                showFeedback('Try again!', 'error');
+            }
+            
+            feedbackEl.style.display = 'block';
+            
+            // Move to next word after 2 seconds
+            setTimeout(function() {
+                currentWordIndex++;
+                loadWordQuestion();
+            }, 2500);
+        }
+
+        function showFeedback(message, type) {
+            var color = type === 'success' ? '#4caf50' : '#f44336';
+            var icon = type === 'success' ? 'check-circle' : 'times-circle';
+            
+            var feedback = document.createElement('div');
+            feedback.innerHTML = `<i class="fas fa-${icon}"></i> ${message}`;
+            feedback.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${color};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 10px;
+                font-weight: 600;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+            `;
+            document.body.appendChild(feedback);
+            
+            setTimeout(() => {
+                feedback.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => feedback.remove(), 300);
+            }, 2000);
+        }
+
+        function finishGame() {
+            var endTime = new Date();
+            var timeSeconds = Math.floor((endTime - startTime) / 1000);
+            
+            // Calculate score percentage
+            var total = correctCount + wrongCount;
+            var percentage = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+            
+            // Show completion screen
+            var gameContent = document.getElementById('gameContent');
+            gameContent.innerHTML = `
+                <div style="text-align: center; padding: 3rem;">
+                    <div style="font-size: 5rem; margin-bottom: 1rem;">
+                        <i class="fas fa-trophy" style="color: #ffd700;"></i>
+                    </div>
+                    <h2 style="color: #333; margin-bottom: 1rem; font-size: 2.5rem;">Game Complete!</h2>
+                    <div style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 500px; margin: 0 auto;">
+                        <div style="margin-bottom: 2rem;">
+                            <div style="font-size: 4rem; font-weight: 800; color: #667eea; margin-bottom: 0.5rem;">${percentage}%</div>
+                            <div style="color: #666; font-size: 1.2rem;">Success Rate</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem;">
+                            <div style="padding: 1rem; background: #d4edda; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: 800; color: #155724;">${correctCount}</div>
+                                <div style="color: #155724;">Correct</div>
+                            </div>
+                            <div style="padding: 1rem; background: #f8d7da; border-radius: 10px;">
+                                <div style="font-size: 2rem; font-weight: 800; color: #721c24;">${wrongCount}</div>
+                                <div style="color: #721c24;">Wrong</div>
+                            </div>
+                        </div>
+                        <div style="padding: 1rem; background: #e7f3ff; border-radius: 10px; margin-bottom: 1.5rem;">
+                            <i class="fas fa-clock"></i> Time: ${Math.floor(timeSeconds / 60)}:${(timeSeconds % 60).toString().padStart(2, '0')}
+                        </div>
+                        <p style="color: #666; font-size: 1.1rem; margin-bottom: 1.5rem;">
+                            ${percentage >= 70 ? 'Excellent work! You are a math star!' : percentage >= 50 ? 'Good effort! Keep practicing!' : 'Keep trying! Practice makes perfect!'}
+                        </p>
+                        <div style="color: #999; margin-bottom: 1rem;">
+                            <i class="fas fa-spinner fa-spin"></i> Saving your progress...
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Save progress
+            $.ajax({
+                url: '@Url.Action("UpdateProgress", "Child")',
+                type: 'POST',
+                data: {
+                    gameId: gameId,
+                    correct: correctCount,
+                    wrong: wrongCount,
+                    timeSeconds: timeSeconds
+                },
+                success: function(response) {
+                    if (response.success) {
+                        gameContent.innerHTML = `
+                            <div style="text-align: center; padding: 3rem;">
+                                <div style="font-size: 5rem; margin-bottom: 1rem;">
+                                    <i class="fas fa-star" style="color: #ffd700;"></i>
+                                </div>
+                                <h2 style="color: #333; margin-bottom: 1rem; font-size: 2.5rem;">Amazing!</h2>
+                                <div style="background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 500px; margin: 0 auto;">
+                                    <div style="font-size: 3rem; font-weight: 800; color: #4caf50; margin-bottom: 1rem;">+${response.pointsEarned} Points!</div>
+                                    <div style="margin-bottom: 2rem;">
+                                        <div style="color: #666; margin-bottom: 0.5rem;">Total Points</div>
+                                        <div style="font-size: 2rem; font-weight: 800; color: #667eea;">${response.newTotalPoints}</div>
+                                    </div>
+                                    <div style="margin-bottom: 2rem;">
+                                        <div style="color: #666; margin-bottom: 0.5rem;">Level</div>
+                                        <div style="font-size: 2rem; font-weight: 800; color: #764ba2;">${response.newLevel}</div>
+                                    </div>
+                                    <button onclick="window.location.href='@Url.Action("Games", "Child")'" class="btn" style="background: linear-gradient(45deg, #667eea, #764ba2); width: 100%; margin-bottom: 0.5rem;">
+                                        <i class="fas fa-gamepad"></i> Back to Games
+                                    </button>
+                                    <button onclick="resetGame()" class="btn" style="background: linear-gradient(45deg, #4caf50, #8bc34a); width: 100%;">
+                                        <i class="fas fa-redo"></i> Play Again
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        showFeedback('Error saving progress: ' + response.message, 'error');
+                    }
+                },
+                error: function() {
+                    showFeedback('Error saving progress. Please try again.', 'error');
+                }
+            });
+        }
+
+        function resetGame() {
+            // Reset all counters
+            correctCount = 0;
+            wrongCount = 0;
+            currentQuestion = 0;
+            currentWordIndex = 0;
+            memoryMatched = 0;
+            memoryAttempts = 0;
+            memoryFlipped = [];
+            userWordAnswer = [];
+            
+            // Reset the game content area
+            document.getElementById('gameContent').innerHTML = `
+                <div id="mathGame" style="display: none;"></div>
+                <div id="memoryGame" style="display: none;"></div>
+                <div id="wordGame" style="display: none;"></div>
+            `;
+            
+            // Rebuild the game content structure
+            var gameContentDiv = document.getElementById('gameContent');
+            gameContentDiv.innerHTML = `
+                <!-- Math Game -->
+                <div id="mathGame" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <h2 style="color: #333; font-size: 2rem; margin-bottom: 0.5rem;">Math Adventure</h2>
+                        <p style="color: #666;">Answer the questions correctly!</p>
+                    </div>
+
+                    <div id="questionArea" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <div style="text-align: center; margin-bottom: 1.5rem;">
+                            <div style="font-size: 3rem; font-weight: 800; color: #667eea;" id="mathQuestion">5 + 3 = ?</div>
+                        </div>
+
+                        <div id="answerButtons" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        </div>
+
+                        <div id="feedback" style="display: none; margin-top: 1.5rem; padding: 1rem; border-radius: 10px; text-align: center; font-weight: 700; font-size: 1.2rem;">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; text-align: center; padding: 1rem; background: white; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Question</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;"><span id="currentQ">1</span> / 10</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Correct</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #4caf50;" id="correctDisplay">0</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Wrong</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #f44336;" id="wrongDisplay">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Memory Match Game -->
+                <div id="memoryGame" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <h2 style="color: #333; font-size: 2rem; margin-bottom: 0.5rem;">Memory Match</h2>
+                        <p style="color: #666;">Find all matching pairs!</p>
+                    </div>
+
+                    <div id="memoryBoard" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+                    </div>
+
+                    <div style="text-align: center; padding: 1rem; background: white; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Matches</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #4caf50;" id="matchesDisplay">0 / 8</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Attempts</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;" id="attemptsDisplay">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Word Challenge Game -->
+                <div id="wordGame" style="display: none;">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <h2 style="color: #333; font-size: 2rem; margin-bottom: 0.5rem;">Word Challenge</h2>
+                        <p style="color: #666;">Spell the words correctly!</p>
+                    </div>
+
+                    <div id="wordQuestionArea" style="background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <div style="text-align: center; margin-bottom: 1.5rem;">
+                            <div style="font-size: 1.2rem; color: #999; margin-bottom: 0.5rem;">Spell this word:</div>
+                            <div style="font-size: 3rem; font-weight: 800; color: #667eea;" id="wordPrompt">APPLE</div>
+                        </div>
+
+                        <div id="wordLetters" style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                        </div>
+
+                        <div id="wordAnswer" style="min-height: 4rem; background: #f8f9fa; border-radius: 10px; padding: 1rem; display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1.5rem;">
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; justify-content: center;">
+                            <button onclick="clearWord()" class="btn" style="width: auto; background: linear-gradient(45deg, #ff9800, #ff5722);">
+                                <i class="fas fa-undo"></i> Clear
+                            </button>
+                            <button onclick="submitWord()" class="btn" style="width: auto; background: linear-gradient(45deg, #4caf50, #8bc34a);">
+                                <i class="fas fa-check"></i> Submit
+                            </button>
+                        </div>
+
+                        <div id="wordFeedback" style="display: none; margin-top: 1.5rem; padding: 1rem; border-radius: 10px; text-align: center; font-weight: 700; font-size: 1.2rem;">
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem; text-align: center; padding: 1rem; background: white; border-radius: 10px;">
+                        <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem;">
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Word</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #667eea;"><span id="currentWord">1</span> / 10</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Correct</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #4caf50;" id="wordCorrectDisplay">0</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 0.9rem; color: #999;">Wrong</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: #f44336;" id="wordWrongDisplay">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Restart the game
+            startTime = new Date();
+            initializeGameContent();
+        }
+    </script>
+    
+    <style>
+        @@keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @@keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        @@keyframes shake {
+            0%, 100% { transform: translateX(0) scale(1.05); }
+            25% { transform: translateX(-10px) scale(1.05); }
+            75% { transform: translateX(10px) scale(1.05); }
+        }
+        .memory-card {
+            transition: all 0.3s ease;
+        }
+        .memory-card:hover:not(.matched) {
+            transform: scale(1.05);
+            cursor: pointer;
+        }
+    </style>
+}
+

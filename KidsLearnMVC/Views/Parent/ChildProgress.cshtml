@@ -1,0 +1,233 @@
+@model KidsLearnMVC.Models.User
+@{
+    ViewBag.Title = Model.FirstName + "'s Progress";
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-chart-line"></i> @Model.FirstName's Progress</h1>
+        <p>Monitor @Model.FirstName's learning journey</p>
+    </div>
+
+    <!-- Child Stats -->
+    <div class="stats-grid" style="margin-bottom: 2rem;">
+        <div class="stat-box points-box">
+            <i class="fas fa-star" style="font-size: 2rem;"></i>
+            <h3>@Model.TotalPoints</h3>
+            <p>Total Points</p>
+        </div>
+        <div class="stat-box streak-box">
+            <i class="fas fa-trophy" style="font-size: 2rem;"></i>
+            <h3>Level @Model.Level</h3>
+            <p>Current Level</p>
+        </div>
+        <div class="stat-box rank-box">
+            <i class="fas fa-gamepad" style="font-size: 2rem;"></i>
+            <h3>@Model.GamesPlayed</h3>
+            <p>Games Played</p>
+        </div>
+        <div class="stat-box level-box">
+            <i class="fas fa-fire" style="font-size: 2rem;"></i>
+            <h3>@Model.Streak</h3>
+            <p>Current Streak</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <!-- Game Progress -->
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <h3 style="color: #333; margin-bottom: 1.5rem;">
+                <i class="fas fa-gamepad"></i> Game Progress
+            </h3>
+
+            @if (ViewBag.Progress != null && ((List<KidsLearnMVC.Models.UserGameProgress>)ViewBag.Progress).Any())
+            {
+                <div style="overflow-x: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Game</th>
+                                <th style="text-align: center;">Plays</th>
+                                <th style="text-align: center;">Accuracy</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var progress in (List<KidsLearnMVC.Models.UserGameProgress>)ViewBag.Progress)
+                            {
+                                var accuracy = (progress.Correct + progress.Wrong) > 0 
+                                    ? (progress.Correct * 100) / (progress.Correct + progress.Wrong) 
+                                    : 0;
+                                var accuracyColor = accuracy >= 80 ? "#4caf50" : accuracy >= 60 ? "#ffa500" : "#f44336";
+                                
+                                <tr>
+                                    <td style="font-weight: 600; color: #333;">@progress.Game.Name</td>
+                                    <td style="text-align: center; font-weight: 600; color: #666;">@progress.Plays</td>
+                                    <td style="text-align: center;">
+                                        <span style="background: @accuracyColor; color: white; padding: 0.25rem 0.6rem; border-radius: 12px; font-weight: 600; font-size: 0.9rem;">
+                                            @accuracy%
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p style="text-align: center; color: #999; padding: 2rem;">No games played yet</p>
+            }
+        </div>
+
+        <!-- Favorites -->
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <h3 style="color: #333; margin-bottom: 1.5rem;">
+                <i class="fas fa-heart"></i> Favorite Games
+            </h3>
+
+            @if (ViewBag.Favorites != null && ((List<KidsLearnMVC.Models.Favorite>)ViewBag.Favorites).Any())
+            {
+                <div style="display: grid; gap: 1rem;">
+                    @foreach (var favorite in (List<KidsLearnMVC.Models.Favorite>)ViewBag.Favorites)
+                    {
+                        <div style="padding: 1rem; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px; color: white;">
+                            <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 0.25rem;">@favorite.Game.Name</div>
+                            <div style="font-size: 0.85rem; opacity: 0.9;">@favorite.Game.Category.Name</div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="text-align: center; color: #999; padding: 2rem;">No favorites yet</p>
+            }
+        </div>
+    </div>
+
+    <!-- Quiz Performance -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h3 style="color: #333; margin-bottom: 1.5rem;">
+            <i class="fas fa-question-circle"></i> Quiz Performance
+        </h3>
+
+        @if (ViewBag.QuizAttempts != null && ((List<KidsLearnMVC.Models.QuizAttempt>)ViewBag.QuizAttempts).Any())
+        {
+            var correctAnswers = ViewBag.CorrectAnswers;
+            var totalAttempts = ViewBag.TotalAttempts;
+            var quizAccuracy = totalAttempts > 0 ? (correctAnswers * 100 / totalAttempts) : 0;
+
+            <div style="margin-bottom: 1.5rem;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+                    <div style="padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+                        <div style="font-size: 2rem; font-weight: 800; color: #4caf50;">@correctAnswers</div>
+                        <div style="color: #666; font-size: 0.9rem;">Correct</div>
+                    </div>
+                    <div style="padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+                        <div style="font-size: 2rem; font-weight: 800; color: #2196f3;">@totalAttempts</div>
+                        <div style="color: #666; font-size: 0.9rem;">Total Attempts</div>
+                    </div>
+                    <div style="padding: 1rem; background: #f8f9fa; border-radius: 10px;">
+                        <div style="font-size: 2rem; font-weight: 800; color: #ff6b6b;">@quizAccuracy%</div>
+                        <div style="color: #666; font-size: 0.9rem;">Accuracy</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Game</th>
+                            <th>Question</th>
+                            <th style="text-align: center;">Answer</th>
+                            <th style="text-align: center;">Result</th>
+                            <th style="text-align: center;">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attempt in (List<KidsLearnMVC.Models.QuizAttempt>)ViewBag.QuizAttempts)
+                        {
+                            <tr>
+                                <td style="font-weight: 600; color: #333;">@attempt.Quiz.Game.Name</td>
+                                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">@attempt.Quiz.Question</td>
+                                <td style="text-align: center; font-weight: 600;">@attempt.UserAnswer</td>
+                                <td style="text-align: center;">
+                                    @if (attempt.IsCorrect)
+                                    {
+                                        <span style="color: #4caf50; font-weight: 700;">
+                                            <i class="fas fa-check-circle"></i> Correct
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: #f44336; font-weight: 700;">
+                                            <i class="fas fa-times-circle"></i> Wrong
+                                        </span>
+                                    }
+                                </td>
+                                <td style="text-align: center; color: #666; font-size: 0.9rem;">
+                                    @attempt.AttemptedAt.ToString("MMM dd, HH:mm")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p style="text-align: center; color: #999; padding: 2rem;">No quiz attempts yet</p>
+        }
+    </div>
+
+    <!-- Recent Activity -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h3 style="color: #333; margin-bottom: 1.5rem;">
+            <i class="fas fa-clock"></i> Recent Login Sessions
+        </h3>
+
+        @if (ViewBag.RecentSessions != null && ((List<KidsLearnMVC.Models.Session>)ViewBag.RecentSessions).Any())
+        {
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-calendar-alt"></i> Date</th>
+                            <th><i class="fas fa-clock"></i> Time</th>
+                            <th><i class="fas fa-laptop"></i> Device</th>
+                            <th><i class="fas fa-globe"></i> Browser</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var session in (List<KidsLearnMVC.Models.Session>)ViewBag.RecentSessions)
+                        {
+                            <tr>
+                                <td style="font-weight: 600; color: #333;">@session.LoginTime.ToString("MMM dd, yyyy")</td>
+                                <td style="color: #666;">@session.LoginTime.ToString("HH:mm:ss")</td>
+                                <td style="color: #666;">
+                                    <i class="fas fa-desktop"></i>
+                                    Desktop
+                                </td>
+                                <td style="color: #666;">N/A</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p style="text-align: center; color: #999; padding: 2rem;">No login sessions recorded</p>
+        }
+    </div>
+
+    <div style="text-align: center;">
+        <a href="@Url.Action("Children", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+            <i class="fas fa-arrow-left"></i> Back to Children
+        </a>
+        <a href="@Url.Action("Dashboard", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #667eea, #764ba2);">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </a>
+    </div>
+</div>
+

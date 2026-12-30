@@ -1,0 +1,122 @@
+@model KidsLearnMVC.Models.User
+@{
+    ViewBag.Title = "Parent Dashboard";
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-tachometer-alt"></i> Parent Dashboard</h1>
+        <p>Welcome back, @Model.FirstName! Monitor your children's learning progress</p>
+    </div>
+
+    <!-- Overview Stats -->
+    <div class="stats-grid" style="margin-bottom: 2rem;">
+        <div class="stat-box points-box">
+            <i class="fas fa-users" style="font-size: 2rem;"></i>
+            <h3>@ViewBag.TotalChildren</h3>
+            <p>Children</p>
+        </div>
+        <div class="stat-box streak-box">
+            <i class="fas fa-gamepad" style="font-size: 2rem;"></i>
+            <h3>@ViewBag.TotalGamesPlayed</h3>
+            <p>Games Played</p>
+        </div>
+        <div class="stat-box rank-box">
+            <i class="fas fa-star" style="font-size: 2rem;"></i>
+            <h3>@ViewBag.TotalPoints</h3>
+            <p>Total Points</p>
+        </div>
+        <div class="stat-box level-box">
+            <i class="fas fa-trophy" style="font-size: 2rem;"></i>
+            <h3>@ViewBag.AverageLevel</h3>
+            <p>Average Level</p>
+        </div>
+    </div>
+
+    @if (ViewBag.Children != null && ((List<KidsLearnMVC.Models.User>)ViewBag.Children).Any())
+    {
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <h2 style="color: #333; margin-bottom: 1.5rem;">
+                <i class="fas fa-child"></i> My Children
+            </h2>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                @foreach (var child in (List<KidsLearnMVC.Models.User>)ViewBag.Children)
+                {
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 15px; color: white; box-shadow: 0 5px 15px rgba(0,0,0,0.15);">
+                        <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;">
+                            <div style="width: 60px; height: 60px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #667eea; font-weight: 800;">
+                                @child.FirstName.Substring(0, 1).ToUpper()
+                            </div>
+                            <div>
+                                <h3 style="color: white; margin: 0; font-size: 1.3rem;">@child.FirstName @child.LastName</h3>
+                                <div style="opacity: 0.9; font-size: 0.9rem;">
+                                    <i class="fas fa-birthday-cake"></i> @(child.Age ?? 0) years old
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: 10px; margin-bottom: 1rem;">
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; text-align: center;">
+                                <div>
+                                    <div style="font-size: 1.5rem; font-weight: 800;">@child.TotalPoints</div>
+                                    <div style="font-size: 0.8rem; opacity: 0.9;">Points</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 1.5rem; font-weight: 800;">@child.Level</div>
+                                    <div style="font-size: 0.8rem; opacity: 0.9;">Level</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 1.5rem; font-weight: 800;">@child.GamesPlayed</div>
+                                    <div style="font-size: 0.8rem; opacity: 0.9;">Games</div>
+                                </div>
+                                <div>
+                                    <div style="font-size: 1.5rem; font-weight: 800;">@child.Streak</div>
+                                    <div style="font-size: 0.8rem; opacity: 0.9;">Streak</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="@Url.Action("ChildProgress", "Parent", new { id = child.Id })" class="btn" style="width: 100%; background: white; color: #667eea;">
+                            <i class="fas fa-chart-line"></i> View Progress
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 4rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 2rem;">
+            <i class="fas fa-users" style="font-size: 5rem; color: #ddd; margin-bottom: 1rem;"></i>
+            <h3 style="color: #666; font-size: 1.8rem; margin-bottom: 1rem;">No Children Added Yet</h3>
+            <p style="color: #999; font-size: 1.1rem; margin-bottom: 2rem;">Add a child account to start tracking their learning progress!</p>
+            <a href="@Url.Action("AddChild", "Parent")" class="btn" style="width: auto;">
+                <i class="fas fa-user-plus"></i> Add Child
+            </a>
+        </div>
+    }
+
+    <!-- Quick Actions -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+        <h2 style="color: #333; margin-bottom: 1.5rem;">
+            <i class="fas fa-bolt"></i> Quick Actions
+        </h2>
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+            <a href="@Url.Action("Children", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #667eea, #764ba2);">
+                <i class="fas fa-users"></i> Manage Children
+            </a>
+            <a href="@Url.Action("AddChild", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #4caf50, #8bc34a);">
+                <i class="fas fa-user-plus"></i> Add Child
+            </a>
+            <a href="@Url.Action("ChildActivity", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #2196f3, #03dac6);">
+                <i class="fas fa-clock"></i> Recent Activity
+            </a>
+            <a href="@Url.Action("Profile", "Account")" class="btn" style="width: auto; background: linear-gradient(45deg, #ff6b6b, #ffa500);">
+                <i class="fas fa-user"></i> My Profile
+            </a>
+        </div>
+    </div>
+</div>
+

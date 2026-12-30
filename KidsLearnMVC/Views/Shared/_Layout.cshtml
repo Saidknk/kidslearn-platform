@@ -1,0 +1,169 @@
+@using KidsLearnMVC.Helpers
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - KidsLearn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="~/Content/css/styles.css" rel="stylesheet" />
+    <link href="~/Content/css/admin-styles.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body>
+    <!-- Animated Background Elements -->
+    <div class="bg-character">
+        <div class="kiko">
+            <div class="kiko-head">
+                <div class="kiko-mouth"></div>
+            </div>
+            <div class="kiko-body"></div>
+        </div>
+        <div class="wp wp-games"><i class="fas fa-gamepad"></i></div>
+        <div class="wp wp-points"><i class="fas fa-star"></i></div>
+        <div class="wp wp-progress"><i class="fas fa-chart-bar"></i></div>
+        <div class="wp wp-personal"><i class="fas fa-bullseye"></i></div>
+    </div>
+
+    <!-- Floating Elements -->
+    <div style="position: fixed; left: 20%; z-index: 0;" class="balloon"></div>
+    <div style="position: fixed; left: 60%; z-index: 0; animation-delay: 2s;" class="balloon blue"></div>
+    <div style="position: fixed; left: 85%; z-index: 0; animation-delay: 4s;" class="balloon green"></div>
+
+    <header>
+        <nav class="navbar">
+            <div class="nav-container">
+                <a href="@Url.Action("Index", "Home")" class="logo">
+                    <i class="fas fa-graduation-cap"></i> KidsLearn
+                </a>
+                
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="@Url.Action("Index", "Home")">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="@Url.Action("Browse", "Home")">
+                            <i class="fas fa-gamepad"></i> Browse Games
+                        </a>
+                    </li>
+
+                    @if (AuthHelper.IsAuthenticated())
+                    {
+                        if (AuthHelper.IsChild())
+                        {
+                            <li class="nav-item">
+                                <a href="@Url.Action("Dashboard", "Child")">
+                                    <i class="fas fa-chart-line"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="@Url.Action("Games", "Child")">
+                                    <i class="fas fa-puzzle-piece"></i> My Games
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="@Url.Action("Leaderboard", "Child")">
+                                    <i class="fas fa-trophy"></i> Leaderboard
+                                </a>
+                            </li>
+                        }
+                        else if (AuthHelper.IsParent())
+                        {
+                            <li class="nav-item">
+                                <a href="@Url.Action("Dashboard", "Parent")">
+                                    <i class="fas fa-chart-line"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="@Url.Action("Children", "Parent")">
+                                    <i class="fas fa-users"></i> My Children
+                                </a>
+                            </li>
+                        }
+                        else if (AuthHelper.IsAdmin())
+                        {
+                            <li class="nav-item">
+                                <a href="@Url.Action("Dashboard", "Admin")">
+                                    <i class="fas fa-cog"></i> Admin Panel
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a href="@Url.Action("Profile", "Account")">
+                                <i class="fas fa-user"></i> @AuthHelper.GetUserName()
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="@Url.Action("Logout", "Account")">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a href="@Url.Action("Login", "Account")">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="@Url.Action("Register", "Account")" class="btn-register">
+                                <i class="fas fa-user-plus"></i> Register
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main style="position: relative; z-index: 1;">
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="success">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="error" style="background: #f8d7da; padding: 1rem; border-radius: 10px; margin: 1rem auto; max-width: 1200px;">
+                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer style="background: rgba(255, 255, 255, 0.95); padding: 2rem; text-align: center; margin-top: 4rem; border-top: 2px solid #f0f0f0; position: relative; z-index: 1;">
+        <div class="container">
+            <p style="font-weight: 600; color: #666; margin-bottom: 0.5rem;">&copy; @DateTime.Now.Year KidsLearn - Educational Gaming Platform</p>
+            <p style="color: #999;">
+                <a href="@Url.Action("About", "Home")" style="color: #ff6b6b; text-decoration: none; margin: 0 0.5rem;">About</a> | 
+                <a href="#" style="color: #ff6b6b; text-decoration: none; margin: 0 0.5rem;">Privacy Policy</a> | 
+                <a href="#" style="color: #ff6b6b; text-decoration: none; margin: 0 0.5rem;">Terms of Service</a>
+            </p>
+        </div>
+    </footer>
+
+    <!-- Friendly Mascot -->
+    <div class="mascot" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'block' : 'none'">
+        <div class="mascot-face">
+            <div class="mascot-mouth"></div>
+        </div>
+    </div>
+    <div class="speech-bubble" style="display: none;">
+        <p style="margin: 0; font-weight: 600; color: #333;">Hi! I'm Kiko! Need help? Click on me anytime! <i class="fas fa-bullseye" style="color: #ff6b6b;"></i></p>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/app/main.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>
+

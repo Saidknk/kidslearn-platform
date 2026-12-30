@@ -1,0 +1,126 @@
+@model IEnumerable<KidsLearnMVC.Models.Game>
+@{
+    ViewBag.Title = "Home";
+}
+
+<div class="container">
+    <div class="hero">
+        <h1><i class="fas fa-star" style="color: #ffd700;"></i> Welcome to KidsLearn!</h1>
+        <p>Fun educational games for children ages 5-12</p>
+        
+        @if (!KidsLearnMVC.Helpers.AuthHelper.IsAuthenticated())
+        {
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="@Url.Action("Register", "Account")" class="btn" style="width: auto;">
+                    <i class="fas fa-user-plus"></i> Get Started
+                </a>
+                <a href="@Url.Action("Browse", "Home")" class="btn" style="width: auto; background: linear-gradient(45deg, #06d6a0, #118ab2);">
+                    <i class="fas fa-search"></i> Browse Games
+                </a>
+            </div>
+        }
+    </div>
+
+    <div class="stats-grid" style="margin: 2rem 0;">
+        <div class="stat-box points-box">
+            <div style="font-size: 2.5rem;"><i class="fas fa-gamepad"></i></div>
+            <h3 style="font-size: 2rem; margin: 0.5rem 0;">@ViewBag.TotalGames</h3>
+            <p style="margin: 0; opacity: 0.9;">Games Available</p>
+        </div>
+        <div class="stat-box streak-box">
+            <div style="font-size: 2.5rem;"><i class="fas fa-users"></i></div>
+            <h3 style="font-size: 2rem; margin: 0.5rem 0;">@ViewBag.TotalUsers</h3>
+            <p style="margin: 0; opacity: 0.9;">Happy Learners</p>
+        </div>
+        <div class="stat-box rank-box">
+            <div style="font-size: 2.5rem;"><i class="fas fa-play-circle"></i></div>
+            <h3 style="font-size: 2rem; margin: 0.5rem 0;">@ViewBag.TotalPlays</h3>
+            <p style="margin: 0; opacity: 0.9;">Games Played</p>
+        </div>
+    </div>
+
+    <section style="margin-top: 3rem;">
+        <h2 style="font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: #ff6b6b; text-align: center; margin-bottom: 2rem;">
+            <i class="fas fa-fire" style="color: #ffa500;"></i> Featured Games
+        </h2>
+        
+        <div class="games-grid">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var game in Model)
+                {
+                    <div class="game-card">
+                        <div class="badge" style="background: rgba(255,255,255,0.3); display: inline-block; padding: 0.4rem 0.8rem; border-radius: 20px; margin-bottom: 1rem; font-size: 0.9rem;">
+                            <i class="fas fa-tag"></i> @game.Category.Name
+                        </div>
+                        <h3 style="font-size: 1.8rem; margin: 1rem 0; font-weight: 800;">@game.Name</h3>
+                        <p style="opacity: 0.95; margin-bottom: 1rem; line-height: 1.5;">@game.Description</p>
+                        
+                        <div style="display: flex; gap: 1rem; justify-content: center; margin: 1.5rem 0; flex-wrap: wrap;">
+                            <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.9rem;">
+                                <i class="fas fa-star"></i> @game.Points pts
+                            </span>
+                            <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.9rem;">
+                                <i class="fas fa-clock"></i> @game.EstimatedMinutes min
+                            </span>
+                            <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.9rem;">
+                                <i class="fas fa-signal"></i> @game.Difficulty
+                            </span>
+                        </div>
+                        
+                        <a href="@Url.Action("GameDetails", "Home", new { id = game.Id })" class="btn" style="width: auto; background: rgba(255,255,255,0.95); color: #6930c3; margin-top: 1rem;">
+                            <i class="fas fa-play"></i> Play Now
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: rgba(255,255,255,0.9); border-radius: 20px;">
+                    <i class="fas fa-gamepad" style="font-size: 4rem; color: #ddd; margin-bottom: 1rem;"></i>
+                    <h3 style="color: #666;">No games available yet</h3>
+                    <p style="color: #999;">Check back soon for exciting new games!</p>
+                </div>
+            }
+        </div>
+        
+        @if (Model != null && Model.Any())
+        {
+            <div style="text-align: center; margin-top: 3rem;">
+                <a href="@Url.Action("Browse", "Home")" class="btn" style="width: auto; background: linear-gradient(45deg, #9d4edd, #5a189a); font-size: 1.1rem; padding: 1.2rem 2.5rem;">
+                    <i class="fas fa-th"></i> View All Games
+                </a>
+            </div>
+        }
+    </section>
+    
+    <!-- Features Section -->
+    <section style="margin-top: 4rem;">
+        <h2 style="font-family: 'Baloo 2', cursive; font-size: 2.5rem; color: #ff6b6b; text-align: center; margin-bottom: 2rem;">
+            Why Choose KidsLearn?
+        </h2>
+        <div class="features">
+            <div class="feature-card">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-gamepad" style="color: #ff6b6b;"></i></div>
+                <h3 style="color: #ff6b6b; font-weight: 800; margin-bottom: 0.5rem;">Fun & Engaging</h3>
+                <p style="color: #666;">Interactive games that make learning exciting and enjoyable for kids</p>
+            </div>
+            <div class="feature-card">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-chart-line" style="color: #4dabf7;"></i></div>
+                <h3 style="color: #ff6b6b; font-weight: 800; margin-bottom: 0.5rem;">Track Progress</h3>
+                <p style="color: #666;">Monitor your child's learning journey with detailed progress reports</p>
+            </div>
+            <div class="feature-card">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-trophy" style="color: #ffd166;"></i></div>
+                <h3 style="color: #ff6b6b; font-weight: 800; margin-bottom: 0.5rem;">Earn Rewards</h3>
+                <p style="color: #666;">Collect points, badges, and climb the leaderboard as you learn</p>
+            </div>
+            <div class="feature-card">
+                <div style="font-size: 3rem; margin-bottom: 1rem;"><i class="fas fa-user-friends" style="color: #51cf66;"></i></div>
+                <h3 style="color: #ff6b6b; font-weight: 800; margin-bottom: 0.5rem;">Parent Dashboard</h3>
+                <p style="color: #666;">Stay informed with insights into your child's activities and achievements</p>
+            </div>
+        </div>
+    </section>
+</div>
+

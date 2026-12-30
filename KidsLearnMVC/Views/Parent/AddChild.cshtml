@@ -1,0 +1,86 @@
+@model KidsLearnMVC.Models.ViewModels.RegisterViewModel
+@{
+    ViewBag.Title = "Add Child";
+}
+
+<div class="container">
+    <div class="auth-container" style="max-width: 600px;">
+        <h2><i class="fas fa-user-plus"></i> Add Child Account</h2>
+        <p class="text-center">Create a new account for your child</p>
+
+        @using (Html.BeginForm("AddChild", "Parent", FormMethod.Post, new { @class = "form" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "error-summary" })
+
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.FirstName, new { @style = "font-weight: 600; color: #555;" })
+                    @Html.TextBoxFor(m => m.FirstName, new { @class = "form-control", placeholder = "First Name", required = "required" })
+                    @Html.ValidationMessageFor(m => m.FirstName, "", new { @class = "error" })
+                </div>
+                
+                <div class="form-group">
+                    @Html.LabelFor(m => m.LastName, new { @style = "font-weight: 600; color: #555;" })
+                    @Html.TextBoxFor(m => m.LastName, new { @class = "form-control", placeholder = "Last Name", required = "required" })
+                    @Html.ValidationMessageFor(m => m.LastName, "", new { @class = "error" })
+                </div>
+            </div>
+
+            <div class="form-row" style="display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Username, new { @style = "font-weight: 600; color: #555;" })
+                    @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Choose a username", required = "required" })
+                    @Html.ValidationMessageFor(m => m.Username, "", new { @class = "error" })
+                    <small style="color: #999;">Username will be used for login</small>
+                </div>
+                
+                <div class="form-group">
+                    @Html.LabelFor(m => m.Age, new { @style = "font-weight: 600; color: #555;" })
+                    @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number", min = "5", max = "12", required = "required" })
+                    @Html.ValidationMessageFor(m => m.Age, "", new { @class = "error" })
+                </div>
+            </div>
+
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.PIN, "4-Digit PIN", new { @style = "font-weight: 600; color: #555;" })
+                    @Html.TextBoxFor(m => m.PIN, new { @class = "form-control", placeholder = "4-digit PIN", maxlength = "4", type = "password", required = "required" })
+                    @Html.ValidationMessageFor(m => m.PIN, "", new { @class = "error" })
+                    <small style="color: #999;">Used for child login</small>
+                </div>
+                
+                <div class="form-group">
+                    @Html.LabelFor(m => m.ConfirmPIN, "Confirm PIN", new { @style = "font-weight: 600; color: #555;" })
+                    @Html.TextBoxFor(m => m.ConfirmPIN, new { @class = "form-control", placeholder = "Confirm PIN", maxlength = "4", type = "password", required = "required" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPIN, "", new { @class = "error" })
+                </div>
+            </div>
+
+            <div style="background: #e3f2fd; padding: 1rem; border-radius: 10px; margin-bottom: 1.5rem; border-left: 4px solid #2196f3;">
+                <div style="display: flex; align-items: start; gap: 0.75rem;">
+                    <i class="fas fa-info-circle" style="color: #2196f3; font-size: 1.2rem; margin-top: 0.25rem;"></i>
+                    <div style="color: #1976d2; font-size: 0.95rem; line-height: 1.5;">
+                        <strong>Important:</strong> Make sure to remember the username and PIN. Your child will need these to log in to their account.
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block" style="background: linear-gradient(45deg, #4caf50, #8bc34a);">
+                <i class="fas fa-check"></i> Create Child Account
+            </button>
+        }
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="@Url.Action("Children", "Parent")" style="color: #667eea; text-decoration: none; font-weight: 600;">
+                <i class="fas fa-arrow-left"></i> Back to Children
+            </a>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+}
+

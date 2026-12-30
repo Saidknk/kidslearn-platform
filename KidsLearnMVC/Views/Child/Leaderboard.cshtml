@@ -1,0 +1,165 @@
+@model IEnumerable<KidsLearnMVC.Models.User>
+@using KidsLearnMVC.Helpers
+@{
+    ViewBag.Title = "Leaderboard";
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-trophy"></i> Leaderboard</h1>
+        <p>See how you rank among other players!</p>
+    </div>
+
+    @if (ViewBag.CurrentUser != null)
+    {
+        var currentUser = ViewBag.CurrentUser as KidsLearnMVC.Models.User;
+        var userRank = ViewBag.UserRank;
+        
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; color: white; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <h2 style="color: white; text-align: center; margin-bottom: 1.5rem;">
+                <i class="fas fa-user-circle"></i> Your Ranking
+            </h2>
+            
+            <div class="stats-grid">
+                <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px; text-align: center;">
+                    <div style="font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem;">#@userRank</div>
+                    <div style="font-size: 1rem; opacity: 0.9;">Your Rank</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px; text-align: center;">
+                    <div style="font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem;">@currentUser.TotalPoints</div>
+                    <div style="font-size: 1rem; opacity: 0.9;">Total Points</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px; text-align: center;">
+                    @{
+                        var userLevel = LevelHelper.GetLevel(currentUser.TotalPoints);
+                        var userLevelEmoji = LevelHelper.GetLevelEmoji(userLevel);
+                        var userLevelName = LevelHelper.GetLevelName(userLevel);
+                    }
+                    <div style="font-size: 3rem; margin-bottom: 0.5rem;">@userLevelEmoji</div>
+                    <div style="font-size: 2rem; font-weight: 800; margin-bottom: 0.25rem;">@userLevel</div>
+                    <div style="font-size: 0.9rem; opacity: 0.9;">@userLevelName</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.2); padding: 1.5rem; border-radius: 15px; text-align: center;">
+                    <div style="font-size: 3rem; font-weight: 800; margin-bottom: 0.5rem;">@currentUser.GamesPlayed</div>
+                    <div style="font-size: 1rem; opacity: 0.9;">Games Played</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+        <h2 style="color: #333; margin-bottom: 1.5rem; text-align: center;">
+            <i class="fas fa-crown" style="color: #ffd700;"></i> Top Players
+        </h2>
+
+        @if (Model != null && Model.Any())
+        {
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align: center;"><i class="fas fa-medal"></i> Rank</th>
+                            <th><i class="fas fa-user"></i> Player</th>
+                            <th style="text-align: center;"><i class="fas fa-star"></i> Points</th>
+                            <th style="text-align: center;"><i class="fas fa-trophy"></i> Level</th>
+                            <th style="text-align: center;"><i class="fas fa-gamepad"></i> Games Played</th>
+                            <th style="text-align: center;"><i class="fas fa-fire"></i> Streak</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            var rank = 1;
+                            var currentUserId = ViewBag.CurrentUser != null ? ((KidsLearnMVC.Models.User)ViewBag.CurrentUser).Id : 0;
+                        }
+                        @foreach (var player in Model)
+                        {
+                            var isCurrentUser = player.Id == currentUserId;
+                            var rowStyle = isCurrentUser ? "background: #fff3cd; border-left: 4px solid #ffc107;" : "";
+                            
+                            var medalColor = rank == 1 ? "#ffd700" : rank == 2 ? "#c0c0c0" : rank == 3 ? "#cd7f32" : "#6c757d";
+                            var medalIcon = rank <= 3 ? "fa-medal" : "fa-award";
+                            
+                            <tr style="@rowStyle">
+                                <td style="text-align: center;">
+                                    <div style="display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;">
+                                        @if (rank <= 3)
+                                        {
+                                            <i class="fas @medalIcon" style="font-size: 1.8rem; color: @medalColor;"></i>
+                                        }
+                                        else
+                                        {
+                                            <span style="font-size: 1.3rem; font-weight: 700; color: #666;">@rank</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 1.1rem;">
+                                            @player.FirstName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 700; color: #333;">
+                                                @player.FirstName @player.LastName.Substring(0, 1).
+                                                @if (isCurrentUser)
+                                                {
+                                                    <span style="background: #ffc107; color: #333; padding: 0.15rem 0.5rem; border-radius: 10px; font-size: 0.75rem; margin-left: 0.5rem;">YOU</span>
+                                                }
+                                            </div>
+                                            <div style="font-size: 0.85rem; color: #999;">
+                                                <i class="fas fa-birthday-cake"></i> Age @(player.Age ?? 0)
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span style="background: linear-gradient(45deg, #ffd700, #ffa500); color: white; padding: 0.4rem 0.8rem; border-radius: 12px; font-weight: 700; font-size: 1rem;">
+                                        <i class="fas fa-star"></i> @player.TotalPoints
+                                    </span>
+                                </td>
+                                <td style="text-align: center;">
+                                    @{
+                                        var playerLevel = LevelHelper.GetLevel(player.TotalPoints);
+                                        var playerLevelEmoji = LevelHelper.GetLevelEmoji(playerLevel);
+                                        var playerLevelName = LevelHelper.GetLevelName(playerLevel);
+                                        var playerLevelColor = LevelHelper.GetLevelColor(playerLevel);
+                                    }
+                                    <span style="background: @playerLevelColor; color: white; padding: 0.4rem 0.8rem; border-radius: 12px; font-weight: 700; font-size: 1rem; box-shadow: 0 2px 6px rgba(0,0,0,0.15);">
+                                        @playerLevelEmoji @playerLevel
+                                    </span>
+                                    <div style="font-size: 0.75rem; color: #666; margin-top: 0.25rem;">@playerLevelName</div>
+                                </td>
+                                <td style="text-align: center; font-weight: 600; color: #666; font-size: 1.1rem;">
+                                    @player.GamesPlayed
+                                </td>
+                                <td style="text-align: center;">
+                                    <span style="background: linear-gradient(45deg, #ff6b6b, #ee5a6f); color: white; padding: 0.4rem 0.8rem; border-radius: 12px; font-weight: 700; font-size: 1rem;">
+                                        <i class="fas fa-fire"></i> @player.Streak
+                                    </span>
+                                </td>
+                            </tr>
+                            rank++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div style="text-align: center; padding: 3rem; color: #666;">
+                <i class="fas fa-users" style="font-size: 4rem; color: #ddd; margin-bottom: 1rem;"></i>
+                <h3>No players yet</h3>
+                <p>Be the first to join the leaderboard!</p>
+            </div>
+        }
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="@Url.Action("Games", "Child")" class="btn" style="width: auto; background: linear-gradient(45deg, #ff6b6b, #ffa500);">
+            <i class="fas fa-gamepad"></i> Play Games to Earn More Points
+        </a>
+        <a href="@Url.Action("Dashboard", "Child")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+            <i class="fas fa-tachometer-alt"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+

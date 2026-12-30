@@ -1,0 +1,100 @@
+@model KidsLearnMVC.Models.Quiz
+@{
+    ViewBag.Title = "Create Quiz";
+}
+
+<div class="container">
+    <h1><i class="fas fa-plus-circle"></i> Create New Quiz Question</h1>
+
+    @using (Html.BeginForm("CreateQuiz", "Admin", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.GameId, "Game")
+            @Html.DropDownListFor(m => m.GameId, 
+                new SelectList(ViewBag.Games, "Id", "Name", ViewBag.SelectedGameId), 
+                "-- Select Game --", 
+                new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.GameId, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Question)
+            @Html.TextAreaFor(m => m.Question, new { @class = "form-control", rows = "3", placeholder = "Enter quiz question" })
+            @Html.ValidationMessageFor(m => m.Question, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.OptionA, "Option A")
+                    @Html.TextBoxFor(m => m.OptionA, new { @class = "form-control", placeholder = "Option A" })
+                    @Html.ValidationMessageFor(m => m.OptionA, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.OptionB, "Option B")
+                    @Html.TextBoxFor(m => m.OptionB, new { @class = "form-control", placeholder = "Option B" })
+                    @Html.ValidationMessageFor(m => m.OptionB, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.OptionC, "Option C")
+                    @Html.TextBoxFor(m => m.OptionC, new { @class = "form-control", placeholder = "Option C" })
+                    @Html.ValidationMessageFor(m => m.OptionC, "", new { @class = "text-danger" })
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    @Html.LabelFor(m => m.OptionD, "Option D")
+                    @Html.TextBoxFor(m => m.OptionD, new { @class = "form-control", placeholder = "Option D" })
+                    @Html.ValidationMessageFor(m => m.OptionD, "", new { @class = "text-danger" })
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.CorrectAnswer, "Correct Answer")
+            @Html.DropDownListFor(m => m.CorrectAnswer, 
+                new SelectList(new[] { "A", "B", "C", "D" }), 
+                "-- Select Correct Answer --", 
+                new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.CorrectAnswer, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            @Html.LabelFor(m => m.Explanation)
+            @Html.TextAreaFor(m => m.Explanation, new { @class = "form-control", rows = "3", placeholder = "Explanation (optional)" })
+            @Html.ValidationMessageFor(m => m.Explanation, "", new { @class = "text-danger" })
+        </div>
+
+        <div class="form-group">
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input", @checked = "checked" })
+                @Html.LabelFor(m => m.IsActive, new { @class = "form-check-label" })
+            </div>
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Create Quiz
+            </button>
+            <a href="@Url.Action("Quizzes")" class="btn btn-secondary">
+                <i class="fas fa-times"></i> Cancel
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .container { max-width: 800px; margin-top: 30px; }
+    .form-group { margin-bottom: 20px; }
+</style>
+

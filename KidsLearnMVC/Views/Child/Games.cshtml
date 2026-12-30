@@ -1,0 +1,195 @@
+@model IEnumerable<KidsLearnMVC.Models.Game>
+@{
+    ViewBag.Title = "My Games";
+    var playedGameIds = ViewBag.PlayedGameIds as List<int> ?? new List<int>();
+    var favoriteGameIds = ViewBag.FavoriteGameIds as List<int> ?? new List<int>();
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-puzzle-piece"></i> My Games</h1>
+        <p>Your personal game library - Only games you've <strong>played</strong> or <strong>favorited</strong>!</p>
+    </div>
+
+    <!-- Personal Stats -->
+    @if (ViewBag.TotalPlayedGames > 0 || ViewBag.TotalFavorites > 0)
+    {
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 1.5rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.2); color: white; text-align: center;">
+            <div style="display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;">
+                <div>
+                    <div style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">@ViewBag.TotalPlayedGames</div>
+                    <div style="font-size: 1rem; opacity: 0.9;"><i class="fas fa-play-circle"></i> Games Played</div>
+                </div>
+                <div>
+                    <div style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">@ViewBag.TotalFavorites</div>
+                    <div style="font-size: 1rem; opacity: 0.9;"><i class="fas fa-heart"></i> Favorites</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Filters Section -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 1.5rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h3 style="margin-bottom: 1rem; color: #333;"><i class="fas fa-filter"></i> Filter Games</h3>
+        
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+            <!-- Type Filter -->
+            <div class="form-group" style="min-width: 200px;">
+                <label style="font-weight: 600; color: #555;">Game Type</label>
+                <select id="typeFilter" class="form-control" onchange="applyFilters()" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+                    <option value="">All Types</option>
+                    <option value="math" @(ViewBag.Type == "math" ? "selected" : "")>Math</option>
+                    <option value="memory" @(ViewBag.Type == "memory" ? "selected" : "")>Memory</option>
+                    <option value="word" @(ViewBag.Type == "word" ? "selected" : "")>Word</option>
+                </select>
+            </div>
+
+            <!-- Difficulty Filter -->
+            <div class="form-group" style="min-width: 200px;">
+                <label style="font-weight: 600; color: #555;">Difficulty</label>
+                <select id="difficultyFilter" class="form-control" onchange="applyFilters()" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+                    <option value="">All Levels</option>
+                    <option value="Beginner" @(ViewBag.Difficulty == "Beginner" ? "selected" : "")>Beginner</option>
+                    <option value="Medium" @(ViewBag.Difficulty == "Medium" ? "selected" : "")>Medium</option>
+                    <option value="Advanced" @(ViewBag.Difficulty == "Advanced" ? "selected" : "")>Advanced</option>
+                </select>
+            </div>
+
+            <!-- Clear Filters Button -->
+            <div style="display: flex; align-items: flex-end;">
+                <button onclick="clearFilters()" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268); padding: 0.8rem 1.5rem;">
+                    <i class="fas fa-times"></i> Clear Filters
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Games Grid -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="games-grid">
+            @foreach (var game in Model)
+            {
+                var isPlayed = playedGameIds.Contains(game.Id);
+                var isFavorite = favoriteGameIds.Contains(game.Id);
+                
+                <div class="game-card" style="position: relative;">
+                    <!-- Favorite & Played Badges (Top Right Corner) -->
+                    @if (isFavorite || isPlayed)
+                    {
+                        <div style="position: absolute; top: 15px; right: 15px; display: flex; gap: 0.5rem; z-index: 10;">
+                            @if (isFavorite)
+                            {
+                                <div style="background: linear-gradient(45deg, #ff6b6b, #ee5a6f); color: white; padding: 0.5rem 0.8rem; border-radius: 20px; font-size: 0.85rem; box-shadow: 0 3px 10px rgba(255,107,107,0.4); font-weight: 700;">
+                                    <i class="fas fa-heart"></i> Favorite
+                                </div>
+                            }
+                            @if (isPlayed)
+                            {
+                                <div style="background: linear-gradient(45deg, #4caf50, #45a049); color: white; padding: 0.5rem 0.8rem; border-radius: 20px; font-size: 0.85rem; box-shadow: 0 3px 10px rgba(76,175,80,0.4); font-weight: 700;">
+                                    <i class="fas fa-check-circle"></i> Played
+                                </div>
+                            }
+                        </div>
+                    }
+                    
+                    <div class="badge" style="background: rgba(255,255,255,0.3); display: inline-block; padding: 0.4rem 0.8rem; border-radius: 20px; margin-bottom: 1rem; font-size: 0.9rem;">
+                        <i class="fas fa-tag"></i> @game.Category.Name
+                    </div>
+                    
+                    <h3 style="font-size: 1.8rem; margin: 1rem 0; font-weight: 800;">@game.Name</h3>
+                    <p style="opacity: 0.95; margin-bottom: 1rem; line-height: 1.5; min-height: 60px;">@game.Description</p>
+                    
+                    <div style="display: flex; gap: 0.5rem; justify-content: center; margin: 1.5rem 0; flex-wrap: wrap;">
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.85rem;">
+                            <i class="fas fa-star"></i> @game.Points pts
+                        </span>
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.85rem;">
+                            <i class="fas fa-clock"></i> @game.EstimatedMinutes min
+                        </span>
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.85rem;">
+                            <i class="fas fa-signal"></i> @game.Difficulty
+                        </span>
+                    </div>
+
+                    <div style="display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap;">
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.3rem 0.7rem; border-radius: 15px; font-size: 0.8rem;">
+                            <i class="fas fa-graduation-cap"></i> @game.Type
+                        </span>
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.3rem 0.7rem; border-radius: 15px; font-size: 0.8rem;">
+                            <i class="fas fa-child"></i> Ages @game.MinAge-@game.MaxAge
+                        </span>
+                    </div>
+                    
+                    <a href="@Url.Action("PlayGame", "Child", new { id = game.Id })" class="btn" style="width: auto; background: rgba(255,255,255,0.95); color: #6930c3; margin-top: 1rem;">
+                        <i class="fas fa-play"></i> Play Now
+                    </a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="background: linear-gradient(135deg, #f8f9ff 0%, #fff 100%); padding: 4rem 2rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <div style="font-size: 5rem; margin-bottom: 1rem;">
+                <i class="fas fa-puzzle-piece" style="color: #ddd;"></i>
+            </div>
+            <h3 style="color: #333; font-size: 2rem; margin-bottom: 1rem; font-weight: 800;">
+                Your Game Collection is Empty!
+            </h3>
+            <p style="color: #666; font-size: 1.2rem; margin-bottom: 0.5rem; line-height: 1.6;">
+                "My Games" only shows games you've <strong>played</strong> or <strong>favorited</strong>.
+            </p>
+            <p style="color: #999; font-size: 1.1rem; margin-bottom: 2rem; line-height: 1.6;">
+                Go to <strong>"Browse Games"</strong> to explore all available games and start playing!
+            </p>
+            
+            <div style="background: rgba(102, 126, 234, 0.1); padding: 1.5rem; border-radius: 15px; margin-bottom: 2rem; border-left: 4px solid #667eea;">
+                <div style="display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; text-align: left;">
+                    <div>
+                        <div style="color: #667eea; font-weight: 700; margin-bottom: 0.3rem;">
+                            <i class="fas fa-play-circle"></i> To add games here:
+                        </div>
+                        <div style="color: #666; font-size: 0.95rem;">Play any game from Browse Games</div>
+                    </div>
+                    <div>
+                        <div style="color: #ff6b6b; font-weight: 700; margin-bottom: 0.3rem;">
+                            <i class="fas fa-heart"></i> Or:
+                        </div>
+                        <div style="color: #666; font-size: 0.95rem;">Mark games as favorites</div>
+                    </div>
+                </div>
+            </div>
+            
+            <a href="@Url.Action("Browse", "Home")" class="btn" style="width: auto; padding: 1rem 2rem; background: linear-gradient(45deg, #667eea, #764ba2); font-size: 1.2rem;">
+                <i class="fas fa-gamepad"></i> Browse All Games
+            </a>
+        </div>
+    }
+</div>
+
+@section scripts {
+    <script>
+        function applyFilters() {
+            var type = document.getElementById('typeFilter').value;
+            var difficulty = document.getElementById('difficultyFilter').value;
+            
+            var url = '@Url.Action("Games", "Child")';
+            var params = [];
+            
+            if (type) params.push('type=' + encodeURIComponent(type));
+            if (difficulty) params.push('difficulty=' + encodeURIComponent(difficulty));
+            
+            if (params.length > 0) {
+                url += '?' + params.join('&');
+            }
+            
+            window.location.href = url;
+        }
+        
+        function clearFilters() {
+            window.location.href = '@Url.Action("Games", "Child")';
+        }
+    </script>
+}
+

@@ -1,0 +1,139 @@
+@model IEnumerable<KidsLearnMVC.Models.Game>
+@{
+    ViewBag.Title = "Browse Games";
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-search"></i> Browse All Games</h1>
+        <p>Discover amazing educational games for kids!</p>
+    </div>
+
+    <!-- Search and Filters -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <form method="get" action="@Url.Action("Browse", "Home")">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+                <!-- Search Box -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-weight: 600; color: #555;"><i class="fas fa-search"></i> Search</label>
+                    <input type="text" name="search" value="@ViewBag.Search" placeholder="Search games..." class="form-control" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+                </div>
+
+                <!-- Category Filter -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-weight: 600; color: #555;"><i class="fas fa-folder"></i> Category</label>
+                    <select name="categoryId" class="form-control" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+                        <option value="">All Categories</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var category in ViewBag.Categories)
+                            {
+                                <option value="@category.Id" @(ViewBag.CategoryId == category.Id ? "selected" : "")>@category.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Difficulty Filter -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-weight: 600; color: #555;"><i class="fas fa-signal"></i> Difficulty</label>
+                    <select name="difficulty" class="form-control" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+                        <option value="">All Levels</option>
+                        <option value="Beginner" @(ViewBag.Difficulty == "Beginner" ? "selected" : "")>Beginner</option>
+                        <option value="Medium" @(ViewBag.Difficulty == "Medium" ? "selected" : "")>Medium</option>
+                        <option value="Advanced" @(ViewBag.Difficulty == "Advanced" ? "selected" : "")>Advanced</option>
+                    </select>
+                </div>
+
+                <!-- Sort By -->
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label style="font-weight: 600; color: #555;"><i class="fas fa-sort"></i> Sort By</label>
+                    <select name="sortBy" class="form-control" style="width: 100%; padding: 0.8rem; border: 2px solid #ddd; border-radius: 10px;">
+                        <option value="">Name (A-Z)</option>
+                        <option value="popular" @(ViewBag.SortBy == "popular" ? "selected" : "")>Most Popular</option>
+                        <option value="newest" @(ViewBag.SortBy == "newest" ? "selected" : "")>Newest</option>
+                        <option value="quickest" @(ViewBag.SortBy == "quickest" ? "selected" : "")>Quickest</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <button type="submit" class="btn" style="width: auto; background: linear-gradient(45deg, #2196f3, #03dac6);">
+                    <i class="fas fa-search"></i> Apply Filters
+                </button>
+                <a href="@Url.Action("Browse", "Home")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+                    <i class="fas fa-times"></i> Clear All
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Results Count -->
+    @if (Model != null)
+    {
+        <div style="text-align: center; margin-bottom: 1rem; color: #666; font-size: 1.1rem;">
+            <strong>@Model.Count()</strong> game(s) found
+        </div>
+    }
+
+    <!-- Games Grid -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="games-grid">
+            @foreach (var game in Model)
+            {
+                <div class="game-card">
+                    <div class="badge" style="background: rgba(255,255,255,0.3); display: inline-block; padding: 0.4rem 0.8rem; border-radius: 20px; margin-bottom: 1rem; font-size: 0.9rem;">
+                        <i class="fas fa-tag"></i> @game.Category.Name
+                    </div>
+                    
+                    <h3 style="font-size: 1.8rem; margin: 1rem 0; font-weight: 800;">@game.Name</h3>
+                    <p style="opacity: 0.95; margin-bottom: 1rem; line-height: 1.5; min-height: 60px;">@game.Description</p>
+                    
+                    <div style="display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap;">
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.85rem;">
+                            <i class="fas fa-star"></i> @game.Points pts
+                        </span>
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.85rem;">
+                            <i class="fas fa-clock"></i> @game.EstimatedMinutes min
+                        </span>
+                        <span style="background: rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; border-radius: 15px; font-size: 0.85rem;">
+                            <i class="fas fa-signal"></i> @game.Difficulty
+                        </span>
+                    </div>
+
+                    @if (game.AverageRating > 0)
+                    {
+                        <div style="display: flex; gap: 0.5rem; justify-content: center; margin: 1rem 0; flex-wrap: wrap;">
+                            <span style="background: rgba(255,255,255,0.2); padding: 0.3rem 0.7rem; border-radius: 15px; font-size: 0.8rem;">
+                                <i class="fas fa-star" style="color: #ffd700;"></i> @game.AverageRating.ToString("0.0") rating
+                            </span>
+                        </div>
+                    }
+                    
+                    <a href="@Url.Action("GameDetails", "Home", new { id = game.Id })" class="btn" style="width: auto; background: rgba(255,255,255,0.95); color: #6930c3; margin-top: 1rem;">
+                        <i class="fas fa-info-circle"></i> View Details
+                    </a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="background: rgba(255, 255, 255, 0.95); padding: 4rem; border-radius: 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+            <i class="fas fa-search" style="font-size: 5rem; color: #ddd; margin-bottom: 1rem;"></i>
+            <h3 style="color: #666; font-size: 1.8rem; margin-bottom: 1rem;">No games found</h3>
+            <p style="color: #999; font-size: 1.1rem; margin-bottom: 2rem;">Try adjusting your search filters to find more games!</p>
+            <a href="@Url.Action("Browse", "Home")" class="btn" style="width: auto;">
+                <i class="fas fa-redo"></i> Clear Filters
+            </a>
+        </div>
+    }
+
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="@Url.Action("Index", "Home")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+    </div>
+</div>
+

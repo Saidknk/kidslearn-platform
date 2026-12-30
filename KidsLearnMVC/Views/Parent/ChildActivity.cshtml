@@ -1,0 +1,197 @@
+@{
+    ViewBag.Title = "Child Activity";
+}
+
+<div class="container">
+    <div class="hero" style="padding: 2rem 0;">
+        <h1><i class="fas fa-clock"></i> Recent Activity</h1>
+        <p>Monitor all your children's recent learning activities</p>
+    </div>
+
+    <!-- Recent Game Progress -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h3 style="color: #333; margin-bottom: 1.5rem;">
+            <i class="fas fa-gamepad"></i> Recent Game Activity
+        </h3>
+
+        @if (ViewBag.RecentProgress != null && ((List<KidsLearnMVC.Models.UserGameProgress>)ViewBag.RecentProgress).Any())
+        {
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Child</th>
+                            <th><i class="fas fa-gamepad"></i> Game</th>
+                            <th style="text-align: center;"><i class="fas fa-play"></i> Plays</th>
+                            <th style="text-align: center;"><i class="fas fa-check"></i> Correct</th>
+                            <th style="text-align: center;"><i class="fas fa-times"></i> Wrong</th>
+                            <th style="text-align: center;"><i class="fas fa-percentage"></i> Accuracy</th>
+                            <th style="text-align: center;"><i class="fas fa-clock"></i> Last Played</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var progress in (List<KidsLearnMVC.Models.UserGameProgress>)ViewBag.RecentProgress)
+                        {
+                            var accuracy = (progress.Correct + progress.Wrong) > 0 
+                                ? (progress.Correct * 100) / (progress.Correct + progress.Wrong) 
+                                : 0;
+                            var accuracyColor = accuracy >= 80 ? "#4caf50" : accuracy >= 60 ? "#ffa500" : "#f44336";
+                            
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div style="width: 35px; height: 35px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.9rem;">
+                                            @progress.User.FirstName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <span style="font-weight: 600; color: #333;">@progress.User.FirstName</span>
+                                    </div>
+                                </td>
+                                <td style="font-weight: 600; color: #666;">@progress.Game.Name</td>
+                                <td style="text-align: center; font-weight: 600;">@progress.Plays</td>
+                                <td style="text-align: center; color: #4caf50; font-weight: 600;">@progress.Correct</td>
+                                <td style="text-align: center; color: #f44336; font-weight: 600;">@progress.Wrong</td>
+                                <td style="text-align: center;">
+                                    <span style="background: @accuracyColor; color: white; padding: 0.25rem 0.6rem; border-radius: 12px; font-weight: 600; font-size: 0.9rem;">
+                                        @accuracy%
+                                    </span>
+                                </td>
+                                <td style="text-align: center; color: #666; font-size: 0.9rem;">
+                                    @(progress.LastPlayed.HasValue ? progress.LastPlayed.Value.ToString("MMM dd, HH:mm") : "Never")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p style="text-align: center; color: #999; padding: 3rem;">No game activity yet</p>
+        }
+    </div>
+
+    <!-- Recent Quiz Attempts -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h3 style="color: #333; margin-bottom: 1.5rem;">
+            <i class="fas fa-question-circle"></i> Recent Quiz Attempts
+        </h3>
+
+        @if (ViewBag.RecentQuizzes != null && ((List<KidsLearnMVC.Models.QuizAttempt>)ViewBag.RecentQuizzes).Any())
+        {
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Child</th>
+                            <th><i class="fas fa-gamepad"></i> Game</th>
+                            <th>Question</th>
+                            <th style="text-align: center;">Answer</th>
+                            <th style="text-align: center;">Result</th>
+                            <th style="text-align: center;"><i class="fas fa-clock"></i> Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var attempt in (List<KidsLearnMVC.Models.QuizAttempt>)ViewBag.RecentQuizzes)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div style="width: 35px; height: 35px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.9rem;">
+                                            @attempt.User.FirstName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <span style="font-weight: 600; color: #333;">@attempt.User.FirstName</span>
+                                    </div>
+                                </td>
+                                <td style="font-weight: 600; color: #666;">@attempt.Quiz.Game.Name</td>
+                                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #666;">
+                                    @attempt.Quiz.Question
+                                </td>
+                                <td style="text-align: center; font-weight: 600; color: #333;">@attempt.UserAnswer</td>
+                                <td style="text-align: center;">
+                                    @if (attempt.IsCorrect)
+                                    {
+                                        <span style="color: #4caf50; font-weight: 700;">
+                                            <i class="fas fa-check-circle"></i> Correct
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: #f44336; font-weight: 700;">
+                                            <i class="fas fa-times-circle"></i> Wrong
+                                        </span>
+                                    }
+                                </td>
+                                <td style="text-align: center; color: #666; font-size: 0.9rem;">
+                                    @attempt.AttemptedAt.ToString("MMM dd, HH:mm")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p style="text-align: center; color: #999; padding: 3rem;">No quiz attempts yet</p>
+        }
+    </div>
+
+    <!-- Recent Login Activity -->
+    <div style="background: rgba(255, 255, 255, 0.95); padding: 2rem; border-radius: 20px; margin-bottom: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+        <h3 style="color: #333; margin-bottom: 1.5rem;">
+            <i class="fas fa-sign-in-alt"></i> Recent Logins
+        </h3>
+
+        @if (ViewBag.RecentLogins != null && ((List<KidsLearnMVC.Models.Session>)ViewBag.RecentLogins).Any())
+        {
+            <div style="overflow-x: auto;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th><i class="fas fa-user"></i> Child</th>
+                            <th><i class="fas fa-calendar-alt"></i> Date</th>
+                            <th><i class="fas fa-clock"></i> Time</th>
+                            <th><i class="fas fa-laptop"></i> Device</th>
+                            <th><i class="fas fa-globe"></i> Browser</th>
+                            <th><i class="fas fa-map-marker-alt"></i> IP Address</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var session in (List<KidsLearnMVC.Models.Session>)ViewBag.RecentLogins)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div style="width: 35px; height: 35px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 0.9rem;">
+                                            @session.User.FirstName.Substring(0, 1).ToUpper()
+                                        </div>
+                                        <span style="font-weight: 600; color: #333;">@session.User.FirstName</span>
+                                    </div>
+                                </td>
+                                <td style="font-weight: 600; color: #666;">@session.LoginTime.ToString("MMM dd, yyyy")</td>
+                                <td style="color: #666;">@session.LoginTime.ToString("HH:mm:ss")</td>
+                                <td style="color: #666;">
+                                    <i class="fas fa-desktop"></i>
+                                    Desktop
+                                </td>
+                                <td style="color: #666;">N/A</td>
+                                <td style="color: #999; font-size: 0.9rem;">N/A</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p style="text-align: center; color: #999; padding: 3rem;">No login activity yet</p>
+        }
+    </div>
+
+    <div style="text-align: center;">
+        <a href="@Url.Action("Dashboard", "Parent")" class="btn" style="width: auto; background: linear-gradient(45deg, #6c757d, #5a6268);">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+

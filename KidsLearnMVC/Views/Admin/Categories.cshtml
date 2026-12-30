@@ -1,0 +1,90 @@
+@model IEnumerable<KidsLearnMVC.Models.Category>
+@{
+    ViewBag.Title = "Manage Categories";
+}
+
+<div class="admin-container">
+    <div class="page-header">
+        <h1><i class="fas fa-folder-open"></i> Manage Categories</h1>
+        <a href="@Url.Action("CreateCategory")" class="btn btn-success">
+            <i class="fas fa-plus-circle"></i> Create New Category
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["SuccessMessage"]</span>
+            <button type="button" class="close" onclick="this.parentElement.style.display='none'">&times;</button>
+        </div>
+    }
+    
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>@TempData["ErrorMessage"]</span>
+            <button type="button" class="close" onclick="this.parentElement.style.display='none'">&times;</button>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Icon</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in Model)
+                    {
+                        <tr>
+                            <td style="font-size: 1.8rem; color: #667eea;">
+                                <i class="@(string.IsNullOrEmpty(category.IconClass) ? "fas fa-folder" : category.IconClass)"></i>
+                            </td>
+                            <td><strong>@category.Name</strong></td>
+                            <td>@category.Description</td>
+                            <td>
+                                @if (category.IsActive)
+                                {
+                                    <span class="badge badge-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td>@category.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <a href="@Url.Action("EditCategory", new { id = category.Id })" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No categories found.
+        </div>
+    }
+
+    <div style="margin-top: 30px;">
+        <a href="@Url.Action("Dashboard")" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+

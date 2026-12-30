@@ -37,7 +37,7 @@
                 questionNumber++;
                 var displayStyle = questionNumber == 1 ? "block" : "none";
                 
-                <div class="quiz-question-card" id="question@questionNumber" style="display: @displayStyle; background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 2rem;" data-quiz-id="@quiz.Id" data-correct-answer="@quiz.CorrectAnswer">
+                <div class="quiz-question-card" id="question@(questionNumber)" style="display: @displayStyle; background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 2rem;" data-quiz-id="@quiz.Id" data-correct-answer="@quiz.CorrectAnswer">
                     <div style="background: linear-gradient(45deg, #ff6b6b, #ffa500); color: white; padding: 0.5rem 1rem; border-radius: 10px; display: inline-block; margin-bottom: 1rem; font-weight: 700;">
                         Question @questionNumber of @Model.Count()
                     </div>
@@ -73,7 +73,7 @@
                         }
                     </div>
 
-                    <div id="feedback@questionNumber" style="margin-top: 1.5rem; padding: 1rem; border-radius: 10px; display: none;">
+                    <div id="feedback@(questionNumber)" style="margin-top: 1.5rem; padding: 1rem; border-radius: 10px; display: none;">
                         <p style="margin: 0; font-weight: 600;"></p>
                         @if (!string.IsNullOrEmpty(quiz.Explanation))
                         {
@@ -86,13 +86,13 @@
                     <div style="text-align: center; margin-top: 1.5rem;">
                         @if (questionNumber < Model.Count())
                         {
-                            <button id="nextBtn@questionNumber" onclick="nextQuestion(@questionNumber)" class="btn" style="width: auto; display: none; background: linear-gradient(45deg, #2196f3, #03dac6);">
+                            <button id="nextBtn@(questionNumber)" onclick="nextQuestion(@questionNumber)" class="btn" style="width: auto; display: none; background: linear-gradient(45deg, #2196f3, #03dac6);">
                                 Next Question <i class="fas fa-arrow-right"></i>
                             </button>
                         }
                         else
                         {
-                            <button id="nextBtn@questionNumber" onclick="finishQuiz()" class="btn" style="width: auto; display: none; background: linear-gradient(45deg, #4caf50, #8bc34a);">
+                            <button id="nextBtn@(questionNumber)" onclick="finishQuiz()" class="btn" style="width: auto; display: none; background: linear-gradient(45deg, #4caf50, #8bc34a);">
                                 Finish Quiz <i class="fas fa-check"></i>
                             </button>
                         }

@@ -50,19 +50,8 @@ namespace KidsLearnMVC.DAL
             categories.ForEach(c => context.Categories.Add(c));
             context.SaveChanges();
 
-            // Create admin account (password: Admin123)
-            var adminUser = new User
-            {
-                FirstName = "Admin",
-                LastName = "User",
-                Email = "admin@kidslearn.com",
-                Password = PasswordHelper.HashPassword("Admin123"),
-                UserType = "admin",
-                IsActive = true,
-                CreatedAt = DateTime.Now
-            };
-            context.Users.Add(adminUser);
-            context.SaveChanges();
+            // Without an admin account the default games have no creator
+            int? adminUserId = CreateAdminFromEnvironment(context);
 
             // Create default games
             var games = new List<Game>
@@ -80,7 +69,7 @@ namespace KidsLearnMVC.DAL
                     MaxAge = 8,
                     EstimatedMinutes = 10,
                     IsPublished = true,
-                    CreatedByUserId = adminUser.Id,
+                    CreatedByUserId = adminUserId,
                     CreatedAt = DateTime.Now
                 },
                 new Game
@@ -96,7 +85,7 @@ namespace KidsLearnMVC.DAL
                     MaxAge = 10,
                     EstimatedMinutes = 8,
                     IsPublished = true,
-                    CreatedByUserId = adminUser.Id,
+                    CreatedByUserId = adminUserId,
                     CreatedAt = DateTime.Now
                 },
                 new Game
@@ -112,7 +101,7 @@ namespace KidsLearnMVC.DAL
                     MaxAge = 12,
                     EstimatedMinutes = 5,
                     IsPublished = true,
-                    CreatedByUserId = adminUser.Id,
+                    CreatedByUserId = adminUserId,
                     CreatedAt = DateTime.Now
                 },
                 new Game
@@ -128,7 +117,7 @@ namespace KidsLearnMVC.DAL
                     MaxAge = 12,
                     EstimatedMinutes = 15,
                     IsPublished = true,
-                    CreatedByUserId = adminUser.Id,
+                    CreatedByUserId = adminUserId,
                     CreatedAt = DateTime.Now
                 },
                 new Game
@@ -144,7 +133,7 @@ namespace KidsLearnMVC.DAL
                     MaxAge = 10,
                     EstimatedMinutes = 12,
                     IsPublished = true,
-                    CreatedByUserId = adminUser.Id,
+                    CreatedByUserId = adminUserId,
                     CreatedAt = DateTime.Now
                 }
             };
@@ -378,6 +367,34 @@ namespace KidsLearnMVC.DAL
             context.SaveChanges();
 
             base.Seed(context);
+        }
+
+        /// <summary>
+        /// Create the first admin account from KIDSLEARN_ADMIN_EMAIL and KIDSLEARN_ADMIN_PASSWORD.
+        /// Returns its Id, or null when one of the two variables is not set.
+        /// </summary>
+        private static int? CreateAdminFromEnvironment(KidsLearnContext context)
+        {
+            string email = Environment.GetEnvironmentVariable("KIDSLEARN_ADMIN_EMAIL");
+            string password = Environment.GetEnvironmentVariable("KIDSLEARN_ADMIN_PASSWORD");
+
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
+                return null;
+
+            var adminUser = new User
+            {
+                FirstName = "Admin",
+                LastName = "User",
+                Email = email.Trim().ToLower(),
+                Password = PasswordHelper.HashPassword(password),
+                UserType = "admin",
+                IsActive = true,
+                CreatedAt = DateTime.Now
+            };
+            context.Users.Add(adminUser);
+            context.SaveChanges();
+
+            return adminUser.Id;
         }
     }
 }

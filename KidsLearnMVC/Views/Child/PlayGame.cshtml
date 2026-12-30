@@ -217,12 +217,15 @@
     </div>
 </div>
 
+@Html.AntiForgeryToken()
+
 @section scripts {
     <script>
         var gameId = @Model.Id;
         var startTime;
         var correctCount = 0;
         var wrongCount = 0;
+        var gameFinished = false;
 
         function startGame() {
             document.getElementById('startBtn').style.display = 'none';
@@ -548,6 +551,7 @@
         var currentWordIndex = 0;
         var currentWordAnswer = '';
         var userWordAnswer = [];
+        var wordSubmitted = false;
 
         function initializeWordGame() {
             // Shuffle words
@@ -569,6 +573,7 @@
             
             currentWordAnswer = words[currentWordIndex];
             userWordAnswer = [];
+            wordSubmitted = false;
             
             // Update display
             document.getElementById('wordPrompt').textContent = currentWordAnswer;
@@ -652,6 +657,10 @@
         }
 
         function submitWord() {
+            // Count each word only once
+            if (wordSubmitted) return;
+            wordSubmitted = true;
+
             var userWord = userWordAnswer.map(function(item) { return item.letter; }).join('');
             var feedbackEl = document.getElementById('wordFeedback');
             
@@ -705,6 +714,10 @@
         }
 
         function finishGame() {
+            // Send each result only once
+            if (gameFinished) return;
+            gameFinished = true;
+
             var endTime = new Date();
             var timeSeconds = Math.floor((endTime - startTime) / 1000);
             
@@ -753,6 +766,7 @@
                 url: '@Url.Action("UpdateProgress", "Child")',
                 type: 'POST',
                 data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
                     gameId: gameId,
                     correct: correctCount,
                     wrong: wrongCount,
@@ -786,16 +800,20 @@
                             </div>
                         `;
                     } else {
+                        gameFinished = false;
                         showFeedback('Error saving progress: ' + response.message, 'error');
                     }
                 },
                 error: function() {
+                    gameFinished = false;
                     showFeedback('Error saving progress. Please try again.', 'error');
                 }
             });
         }
 
         function resetGame() {
+            gameFinished = false;
+
             // Reset all counters
             correctCount = 0;
             wrongCount = 0;

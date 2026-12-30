@@ -124,6 +124,8 @@
     </div>
 </div>
 
+@Html.AntiForgeryToken()
+
 @section scripts {
     <script>
         var currentQuestionNum = 1;
@@ -182,7 +184,11 @@
             $.ajax({
                 url: '@Url.Action("SubmitQuiz", "Child")',
                 type: 'POST',
-                data: { quizId: quizId, answer: answer },
+                data: {
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val(),
+                    quizId: quizId,
+                    answer: answer
+                },
                 success: function(response) {
                     console.log('Answer submitted successfully');
                 },

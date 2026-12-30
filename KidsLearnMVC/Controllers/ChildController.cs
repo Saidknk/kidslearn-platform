@@ -11,6 +11,14 @@ namespace KidsLearnMVC.Controllers
     [RequireChild]
     public class ChildController : Controller
     {
+        // Limits of the games in Views/Child/PlayGame.cshtml
+        private const int MathQuestions = 10;
+        private const int WordQuestions = 10;
+        private const int MemoryPairs = 8;
+
+        // Allowed difference between the browser's clock and the server's clock
+        private const int ClockToleranceSeconds = 2;
+
         private KidsLearnContext db = new KidsLearnContext();
 
         // GET: Child/Dashboard
@@ -149,13 +157,67 @@ namespace KidsLearnMVC.Controllers
                 // Get or create progress record
                 var progress = db.UserGameProgress.FirstOrDefault(p => p.UserId == userId.Value && p.GameId == id);
                 ViewBag.Progress = progress;
+
+                // UpdateProgress compares the reported time with this
+                if (Session[GameStartKey(id)] == null)
+                    Session[GameStartKey(id)] = DateTime.UtcNow;
             }
 
             return View(game);
         }
 
+        private static string GameStartKey(int gameId)
+        {
+            return "GameStart_" + gameId;
+        }
+
+        /// <summary>
+        /// Highest number of correct answers in one game.
+        /// Chooses the game in the same order as initializeGameContent() in PlayGame.cshtml.
+        /// </summary>
+        private static int GetMaxCorrect(Game game)
+        {
+            string type = (game.Type ?? "").ToLowerInvariant();
+            string name = (game.Name ?? "").ToLowerInvariant();
+
+            if (type.Contains("math") || name.Contains("math"))
+                return MathQuestions;
+            if (type.Contains("memory") || name.Contains("memory"))
+                return MemoryPairs;
+            if (type.Contains("word") || name.Contains("word") || name.Contains("spell"))
+                return WordQuestions;
+
+            return MathQuestions;
+        }
+
+        /// <summary>
+        /// Check a result sent by the browser. Returns an error message, or null when it is possible.
+        /// </summary>
+        private string ValidateGameResult(Game game, int correct, int wrong, int timeSeconds)
+        {
+            if (correct < 0 || wrong < 0 || timeSeconds < 0)
+                return "Invalid game result";
+
+            if (correct > GetMaxCorrect(game))
+                return "Too many correct answers for this game";
+
+            // The games wait between answers, so one second per answer after the first is a safe minimum
+            if (timeSeconds < (long)correct + wrong - 1)
+                return "The game time is too short";
+
+            // A game cannot last longer than the time since the page was opened or the last result was saved
+            var start = Session[GameStartKey(game.Id)] as DateTime?;
+            if (!start.HasValue)
+                return "Please open the game page again";
+            if (timeSeconds > (DateTime.UtcNow - start.Value).TotalSeconds + ClockToleranceSeconds)
+                return "The game time is too long";
+
+            return null;
+        }
+
         // POST: Child/UpdateProgress
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public JsonResult UpdateProgress(int gameId, int correct, int wrong, int timeSeconds)
         {
             try
@@ -169,6 +231,10 @@ namespace KidsLearnMVC.Controllers
 
                 if (user == null || game == null)
                     return Json(new { success = false, message = "User or game not found" });
+
+                string error = ValidateGameResult(game, correct, wrong, timeSeconds);
+                if (error != null)
+                    return Json(new { success = false, message = error });
 
                 // Get or create progress
                 var progress = db.UserGameProgress.FirstOrDefault(p => p.UserId == userId.Value && p.GameId == gameId);
@@ -221,6 +287,9 @@ namespace KidsLearnMVC.Controllers
 
                 db.SaveChanges();
 
+                // The next result for this game must fit in the time from now on
+                Session[GameStartKey(gameId)] = DateTime.UtcNow;
+
                 return Json(new { 
                     success = true, 
                     message = "Progress saved!",
@@ -258,6 +327,7 @@ namespace KidsLearnMVC.Controllers
 
         // POST: Child/SubmitQuiz
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public JsonResult SubmitQuiz(int quizId, string answer)
         {
             try
@@ -270,28 +340,45 @@ namespace KidsLearnMVC.Controllers
                 if (quiz == null)
                     return Json(new { success = false, message = "Quiz not found" });
 
-                bool isCorrect = quiz.CorrectAnswer.Equals(answer, StringComparison.OrdinalIgnoreCase);
+                string userAnswer = (answer ?? "").Trim().ToUpperInvariant();
+                if (userAnswer.Length != 1 || !"ABCD".Contains(userAnswer))
+                    return Json(new { success = false, message = "Please choose an answer" });
 
-                // Record attempt
-                var attempt = new QuizAttempt
-                {
-                    UserId = userId.Value,
-                    QuizId = quizId,
-                    UserAnswer = answer.ToUpper(),
-                    IsCorrect = isCorrect,
-                    AttemptedAt = DateTime.Now
-                };
-                db.QuizAttempts.Add(attempt);
+                bool isCorrect = quiz.CorrectAnswer.Equals(userAnswer, StringComparison.OrdinalIgnoreCase);
 
-                // If correct, award points
-                if (isCorrect)
+                using (var transaction = db.Database.BeginTransaction())
                 {
-                    var user = db.Users.Find(userId.Value);
-                    user.TotalPoints += quiz.Game.Points;
-                    user.Level = (user.TotalPoints / 100) + 1;
+                    // Lock the user's row, so that two requests at the same time cannot both earn the points
+                    var user = db.Users
+                        .SqlQuery("SELECT * FROM Users WITH (UPDLOCK, ROWLOCK) WHERE Id = @p0", userId.Value)
+                        .FirstOrDefault();
+                    if (user == null)
+                        return Json(new { success = false, message = "User not found" });
+
+                    bool alreadyCorrect = db.QuizAttempts
+                        .Any(a => a.UserId == userId.Value && a.QuizId == quizId && a.IsCorrect);
+
+                    // Record attempt
+                    var attempt = new QuizAttempt
+                    {
+                        UserId = userId.Value,
+                        QuizId = quizId,
+                        UserAnswer = userAnswer,
+                        IsCorrect = isCorrect,
+                        AttemptedAt = DateTime.Now
+                    };
+                    db.QuizAttempts.Add(attempt);
+
+                    // Award points only for the first correct answer to this question
+                    if (isCorrect && !alreadyCorrect)
+                    {
+                        user.TotalPoints += quiz.Game.Points;
+                        user.Level = (user.TotalPoints / 100) + 1;
+                    }
+
+                    db.SaveChanges();
+                    transaction.Commit();
                 }
-
-                db.SaveChanges();
 
                 return Json(new { 
                     success = true, 
